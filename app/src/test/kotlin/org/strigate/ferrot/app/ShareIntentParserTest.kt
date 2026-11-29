@@ -51,6 +51,24 @@ class ShareIntentParserTest {
     }
 
     @Test
+    fun findFirstHttpUrl_skipsInvalidUrlsBeforeValidUrl() {
+        val result = ShareIntentParser.findFirstHttpUrl(
+            "Broken https://_invalid.example followed by https://example.com/video",
+        )
+
+        assertEquals("https://example.com/video", result)
+    }
+
+    @Test
+    fun findFirstHttpUrl_preservesBalancedParenthesesInPath() {
+        val result = ShareIntentParser.findFirstHttpUrl(
+            "Watch (https://example.com/video(1)).",
+        )
+
+        assertEquals("https://example.com/video(1)", result)
+    }
+
+    @Test
     fun normalizeHttpUrl_rejectsInvalidSchemesAndHosts() {
         assertNull(ShareIntentParser.normalizeHttpUrl("ftp://example.com/video"))
         assertNull(ShareIntentParser.normalizeHttpUrl("https://"))
