@@ -9,4 +9,5 @@ data class DownloadsUiData(
     val gridLayoutEnabled: Boolean,
     val leftSwipeAction: DownloadSwipeActionUiData,
     val rightSwipeAction: DownloadSwipeActionUiData,
+    val keepScreenAwakeEnabled: Boolean,
 )

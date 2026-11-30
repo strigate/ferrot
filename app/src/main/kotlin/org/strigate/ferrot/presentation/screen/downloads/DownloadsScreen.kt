@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
@@ -65,11 +66,22 @@ fun DownloadsScreen(
     modifier: Modifier = Modifier,
     viewModel: DownloadsViewModel = hiltViewModel(),
 ) {
+    val view = LocalView.current
     val context = LocalContext.current
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val inputSearchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val isArchived = viewModel.isArchived
+    val keepScreenAwakeEnabled = (uiState as? DownloadsUiState.Data)
+        ?.data
+        ?.keepScreenAwakeEnabled == true
+
+    LifecycleResumeEffect(keepScreenAwakeEnabled) {
+        view.keepScreenOn = keepScreenAwakeEnabled
+        onPauseOrDispose {
+            view.keepScreenOn = false
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.logShown()

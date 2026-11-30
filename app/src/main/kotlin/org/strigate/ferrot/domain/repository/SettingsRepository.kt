@@ -8,6 +8,8 @@ interface SettingsRepository {
     fun getWifiOnlyDownloadsEnabledAsFlow(): Flow<Boolean>
     suspend fun saveAutomaticDuplicateDownloadDeletionEnabled(enabled: Boolean)
     fun getAutomaticDuplicateDownloadDeletionEnabledAsFlow(): Flow<Boolean>
+    suspend fun saveKeepScreenAwakeEnabled(enabled: Boolean)
+    fun getKeepScreenAwakeEnabledAsFlow(): Flow<Boolean>
     suspend fun saveCookiesEnabled(enabled: Boolean)
     fun getCookiesEnabledAsFlow(): Flow<Boolean>
     suspend fun saveLeftSwipeAction(action: DownloadSwipeAction)

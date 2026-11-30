@@ -57,6 +57,12 @@ class SettingsViewModel @Inject constructor(
                 )
             )
             uiState
+        }.combine(settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase()) { state, enabled ->
+            if (state is SettingsUiState.Data) {
+                state.copy(data = state.data.copy(keepScreenAwakeEnabled = enabled))
+            } else {
+                state
+            }
         }.catch { emit(SettingsUiState.Error) }
     }
 
@@ -73,6 +79,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsUseCase.saveAutomaticDuplicateDownloadDeletionEnabledSettingUseCase(enabled)
             configureAutomaticDuplicateDownloadDeletionWorkUseCase(enabled)
+        }
+    }
+
+    fun setKeepScreenAwakeEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsUseCase.saveKeepScreenAwakeEnabledSettingUseCase(enabled)
         }
     }
 

@@ -12,6 +12,7 @@ import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_AUTOMATIC_DEPEND
 import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_AUTOMATIC_DUPLICATE_DOWNLOAD_DELETION_ENABLED
 import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_COOKIES_ENABLED
 import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_INCLUDE_ATTRIBUTION_ENABLED
+import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_KEEP_SCREEN_AWAKE_ENABLED
 import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_LEFT_SWIPE_ACTION
 import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_REMOVE_MEDIA_METADATA_ENABLED
 import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_RIGHT_SWIPE_ACTION
@@ -21,6 +22,7 @@ import org.strigate.ferrot.app.Constants.Settings.KEY_AUTOMATIC_DEPENDENCY_UPDAT
 import org.strigate.ferrot.app.Constants.Settings.KEY_AUTOMATIC_DUPLICATE_DOWNLOAD_DELETION_ENABLED
 import org.strigate.ferrot.app.Constants.Settings.KEY_COOKIES_ENABLED
 import org.strigate.ferrot.app.Constants.Settings.KEY_INCLUDE_ATTRIBUTION_ENABLED
+import org.strigate.ferrot.app.Constants.Settings.KEY_KEEP_SCREEN_AWAKE_ENABLED
 import org.strigate.ferrot.app.Constants.Settings.KEY_LEFT_SWIPE_ACTION
 import org.strigate.ferrot.app.Constants.Settings.KEY_REMOVE_MEDIA_METADATA_ENABLED
 import org.strigate.ferrot.app.Constants.Settings.KEY_RIGHT_SWIPE_ACTION
@@ -38,6 +40,8 @@ class SettingsRepositoryImpl @Inject constructor(
         booleanPreferencesKey(KEY_WIFI_ONLY_DOWNLOADS_ENABLED)
     private val automaticDuplicateDownloadDeletionEnabledKey =
         booleanPreferencesKey(KEY_AUTOMATIC_DUPLICATE_DOWNLOAD_DELETION_ENABLED)
+    private val keepScreenAwakeEnabledKey =
+        booleanPreferencesKey(KEY_KEEP_SCREEN_AWAKE_ENABLED)
     private val cookiesEnabledKey =
         booleanPreferencesKey(KEY_COOKIES_ENABLED)
     private val leftSwipeActionKey =
@@ -75,6 +79,18 @@ class SettingsRepositoryImpl @Inject constructor(
         return preferencesDataStore.data.map {
             it[automaticDuplicateDownloadDeletionEnabledKey]
                 ?: DEFAULT_VALUE_AUTOMATIC_DUPLICATE_DOWNLOAD_DELETION_ENABLED
+        }
+    }
+
+    override suspend fun saveKeepScreenAwakeEnabled(enabled: Boolean) {
+        preferencesDataStore.edit {
+            it[keepScreenAwakeEnabledKey] = enabled
+        }
+    }
+
+    override fun getKeepScreenAwakeEnabledAsFlow(): Flow<Boolean> {
+        return preferencesDataStore.data.map {
+            it[keepScreenAwakeEnabledKey] ?: DEFAULT_VALUE_KEEP_SCREEN_AWAKE_ENABLED
         }
     }
 

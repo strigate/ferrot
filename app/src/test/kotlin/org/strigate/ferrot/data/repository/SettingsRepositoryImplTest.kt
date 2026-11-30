@@ -37,6 +37,7 @@ class SettingsRepositoryImplTest {
     fun getters_returnDefaultValues_whenNothingHasBeenSaved() = runTest(testDispatcher) {
         val repository = createRepository(backgroundScope)
 
+        assertEquals(false, repository.getKeepScreenAwakeEnabledAsFlow().first())
         assertEquals(true, repository.getIncludeAttributionEnabledAsFlow().first())
         assertEquals(false, repository.getRemoveMediaMetadataEnabledAsFlow().first())
         assertEquals(
@@ -73,6 +74,7 @@ class SettingsRepositoryImplTest {
     fun saveMethods_persistUpdatedValues() = runTest(testDispatcher) {
         val repository = createRepository(backgroundScope)
 
+        repository.saveKeepScreenAwakeEnabled(true)
         repository.saveWifiOnlyDownloadsEnabled(false)
         repository.saveAutomaticDuplicateDownloadDeletionEnabled(false)
         repository.saveIncludeAttributionEnabled(false)
@@ -83,6 +85,7 @@ class SettingsRepositoryImplTest {
         repository.saveAutomaticAppUpdatesEnabled(false)
         repository.saveAutomaticDependencyUpdatesEnabled(false)
 
+        assertEquals(true, repository.getKeepScreenAwakeEnabledAsFlow().first())
         assertEquals(false, repository.getIncludeAttributionEnabledAsFlow().first())
         assertEquals(true, repository.getRemoveMediaMetadataEnabledAsFlow().first())
         assertEquals(false, repository.getWifiOnlyDownloadsEnabledAsFlow().first())

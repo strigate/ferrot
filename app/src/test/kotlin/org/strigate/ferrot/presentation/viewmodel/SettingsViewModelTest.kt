@@ -30,11 +30,13 @@ import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.apply.ApplyWifiOnlyPolicyUseCase
 import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase
+import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetCookiesEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetLeftSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetRightSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetWifiOnlyDownloadsEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveAutomaticDuplicateDownloadDeletionEnabledSettingUseCase
+import org.strigate.ferrot.domain.usecase.settings.SaveKeepScreenAwakeEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveCookiesEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveLeftSwipeActionSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveRightSwipeActionSettingUseCase
@@ -97,6 +99,12 @@ class SettingsViewModelTest {
     @Mock
     private lateinit var saveRightSwipeActionSettingUseCase: SaveRightSwipeActionSettingUseCase
 
+    @Mock
+    private lateinit var getKeepScreenAwakeEnabledSettingAsFlowUseCase: GetKeepScreenAwakeEnabledSettingAsFlowUseCase
+
+    @Mock
+    private lateinit var saveKeepScreenAwakeEnabledSettingUseCase: SaveKeepScreenAwakeEnabledSettingUseCase
+
     @Before
     fun setUp() {
         autoCloseable = MockitoAnnotations.openMocks(this)
@@ -104,11 +112,13 @@ class SettingsViewModelTest {
 
     @Test
     fun uiState_exposesMappedSettings() = runTest(testDispatcher) {
+        val keepScreenAwakeEnabledFlow = MutableStateFlow(false)
         val wifiOnlyDownloadsEnabledFlow = MutableStateFlow(true)
         val automaticDuplicateDownloadDeletionEnabledFlow = MutableStateFlow(false)
         val leftSwipeActionFlow = MutableStateFlow(DownloadSwipeAction.ARCHIVE)
         val rightSwipeActionFlow = MutableStateFlow(DownloadSwipeAction.DELETE)
         val viewModel = createViewModel(
+            keepScreenAwakeEnabledFlow = keepScreenAwakeEnabledFlow,
             wifiOnlyDownloadsEnabledFlow = wifiOnlyDownloadsEnabledFlow,
             automaticDuplicateDownloadDeletionEnabledFlow =
                 automaticDuplicateDownloadDeletionEnabledFlow,
@@ -128,7 +138,29 @@ class SettingsViewModelTest {
         assertEquals(DownloadSwipeActionUiData.ARCHIVE, state.data.leftSwipeAction)
         assertEquals(DownloadSwipeActionUiData.DELETE, state.data.rightSwipeAction)
 
+        assertEquals(false, state.data.keepScreenAwakeEnabled)
+        keepScreenAwakeEnabledFlow.value = true
+        waitForUiState(viewModel) {
+            it is SettingsUiState.Data && it.data.keepScreenAwakeEnabled
+        }
+
         collector.cancel()
+    }
+
+    @Test
+    fun setKeepScreenAwakeEnabled_savesSetting() = runTest(testDispatcher) {
+        val viewModel = createViewModel(
+            wifiOnlyDownloadsEnabledFlow = MutableStateFlow(false),
+            automaticDuplicateDownloadDeletionEnabledFlow = MutableStateFlow(false),
+            leftSwipeActionFlow = MutableStateFlow(DownloadSwipeAction.ARCHIVE),
+            rightSwipeActionFlow = MutableStateFlow(DownloadSwipeAction.DELETE),
+        )
+
+        viewModel.setKeepScreenAwakeEnabled(true)
+        advanceUntilIdle()
+
+        verify(saveKeepScreenAwakeEnabledSettingUseCase)
+            .invoke(true)
     }
 
     @Test
@@ -253,12 +285,19 @@ class SettingsViewModelTest {
     }
 
     private fun createViewModel(
+        keepScreenAwakeEnabledFlow: MutableStateFlow<Boolean> = MutableStateFlow(false),
         wifiOnlyDownloadsEnabledFlow: Flow<Boolean>,
         automaticDuplicateDownloadDeletionEnabledFlow: MutableStateFlow<Boolean>,
         cookiesEnabledFlow: MutableStateFlow<Boolean> = MutableStateFlow(true),
         leftSwipeActionFlow: MutableStateFlow<DownloadSwipeAction>,
         rightSwipeActionFlow: MutableStateFlow<DownloadSwipeAction>,
     ): SettingsViewModel {
+        `when`(settingsUseCase.saveKeepScreenAwakeEnabledSettingUseCase)
+            .thenReturn(saveKeepScreenAwakeEnabledSettingUseCase)
+        `when`(settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase)
+            .thenReturn(getKeepScreenAwakeEnabledSettingAsFlowUseCase)
+        `when`(getKeepScreenAwakeEnabledSettingAsFlowUseCase.invoke())
+            .thenReturn(keepScreenAwakeEnabledFlow)
         `when`(getWifiOnlyDownloadsEnabledSettingAsFlowUseCase.invoke())
             .thenReturn(wifiOnlyDownloadsEnabledFlow)
         `when`(getAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase.invoke())

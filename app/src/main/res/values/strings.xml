@@ -145,6 +145,7 @@
     <!-- Settings: titles -->
     <string name="settings_title_download_wifi_only">Download over Wi-Fi only</string>
     <string name="settings_title_automatic_duplicate_deletion">Automatically delete duplicate downloads</string>
+    <string name="settings_title_keep_screen_awake">Keep screen awake</string>
     <string name="settings_title_use_cookies">Use cookies</string>
     <string name="settings_title_swipe_left">Swipe left</string>
     <string name="settings_title_swipe_right">Swipe right</string>
@@ -160,6 +161,7 @@
     <!-- Settings: descriptions -->
     <string name="settings_description_download_wifi_only">Restrict downloads to Wi-Fi connections only</string>
     <string name="settings_description_automatic_duplicate_deletion">Automatically delete older downloads when an exact duplicate is found.</string>
+    <string name="settings_description_keep_screen_awake">Keep the screen on when viewing downloads.</string>
     <string name="settings_description_use_cookies">Use saved cookies for matching downloads.</string>
     <string name="settings_description_manage_cookies">Add or delete cookies.</string>
     <string name="settings_description_swipe_left">Select the left swipe action</string>
