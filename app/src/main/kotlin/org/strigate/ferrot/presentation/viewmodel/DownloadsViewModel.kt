@@ -109,7 +109,8 @@ class DownloadsViewModel @Inject constructor(
             flow2 = availableUpdateFlow,
             flow3 = searchQuery,
             flow4 = layoutAndSwipeActionsFlow,
-        ) { downloadsWithMetadata, availableUpdate, query, layoutAndSwipeActions ->
+            flow5 = settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase(),
+        ) { downloadsWithMetadata, availableUpdate, query, layoutAndSwipeActions, keepScreenAwakeEnabled ->
             val (gridLayoutEnabled, leftSwipeAction, rightSwipeAction) = layoutAndSwipeActions
             val pendingDeleteIds = downloadsWithMetadata
                 .asSequence()
@@ -149,6 +150,7 @@ class DownloadsViewModel @Inject constructor(
                     gridLayoutEnabled = gridLayoutEnabled,
                     leftSwipeAction = leftSwipeAction,
                     rightSwipeAction = rightSwipeAction,
+                    keepScreenAwakeEnabled = keepScreenAwakeEnabled,
                 ),
             )
         }.flowOn(defaultDispatcher)

@@ -25,6 +25,8 @@ object Constants {
             "download_wifi_only"
         const val KEY_AUTOMATIC_DUPLICATE_DOWNLOAD_DELETION_ENABLED =
             "auto_duplicate_download_deletion"
+        const val KEY_KEEP_SCREEN_AWAKE_ENABLED =
+            "keep_screen_awake"
         const val KEY_COOKIES_ENABLED =
             "use_cookies"
         const val KEY_LEFT_SWIPE_ACTION =
@@ -42,6 +44,7 @@ object Constants {
 
         const val DEFAULT_VALUE_WIFI_ONLY_DOWNLOADS_ENABLED = true
         const val DEFAULT_VALUE_AUTOMATIC_DUPLICATE_DOWNLOAD_DELETION_ENABLED = true
+        const val DEFAULT_VALUE_KEEP_SCREEN_AWAKE_ENABLED = false
         const val DEFAULT_VALUE_COOKIES_ENABLED = false
         val DEFAULT_VALUE_LEFT_SWIPE_ACTION = DownloadSwipeAction.DELETE
         val DEFAULT_VALUE_RIGHT_SWIPE_ACTION = DownloadSwipeAction.ARCHIVE

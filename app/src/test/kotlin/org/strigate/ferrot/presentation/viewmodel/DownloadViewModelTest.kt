@@ -45,6 +45,7 @@ import org.strigate.ferrot.domain.model.DownloadProgress
 import org.strigate.ferrot.domain.model.DownloadStatus
 import org.strigate.ferrot.domain.model.DownloadVideo
 import org.strigate.ferrot.domain.model.DownloadWithMetadata
+import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.DownloadAudioUseCase
 import org.strigate.ferrot.domain.usecase.DownloadMetadataUseCase
 import org.strigate.ferrot.domain.usecase.DownloadProgressUseCase
@@ -64,6 +65,7 @@ import org.strigate.ferrot.domain.usecase.downloadprogress.GetDownloadProgressBy
 import org.strigate.ferrot.domain.usecase.downloadvideo.GetDownloadVideoByDownloadIdAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.downloadwithmetadata.GetDownloadsWithMetadataAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDownloadIdUseCase
+import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.event.DownloadEvent
 import org.strigate.ferrot.presentation.model.DownloadPageUiData
@@ -141,6 +143,12 @@ class DownloadViewModelTest {
 
     @Mock
     private lateinit var getDownloadProgressByDownloadIdAsFlowUseCase: GetDownloadProgressByDownloadIdAsFlowUseCase
+
+    @Mock
+    private lateinit var settingsUseCase: SettingsUseCase
+
+    @Mock
+    private lateinit var getKeepScreenAwakeEnabledSettingAsFlowUseCase: GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 
     @Before
     fun setUp() = runTest(testDispatcher) {
@@ -991,6 +999,40 @@ class DownloadViewModelTest {
         verifyNoInteractions(requestRefreshDownloadMetadataUseCase)
     }
 
+    @Test
+    fun uiState_updatesKeepScreenAwakeSetting() = runTest(testDispatcher) {
+        val keepScreenAwakeEnabledFlow = MutableStateFlow(false)
+        val viewModel = createViewModel(
+            keepScreenAwakeEnabledFlow = keepScreenAwakeEnabledFlow,
+        )
+        val collector = backgroundScope.launch {
+            viewModel.uiState.collect()
+        }
+        advanceUntilIdle()
+
+        assertEquals(
+            false,
+            (viewModel.uiState.value as DownloadUiState.Data).data.keepScreenAwakeEnabled
+        )
+
+        keepScreenAwakeEnabledFlow.value = true
+        advanceUntilIdle()
+
+        assertEquals(
+            true,
+            (viewModel.uiState.value as DownloadUiState.Data).data.keepScreenAwakeEnabled
+        )
+
+        keepScreenAwakeEnabledFlow.value = false
+        advanceUntilIdle()
+
+        assertEquals(
+            false,
+            (viewModel.uiState.value as DownloadUiState.Data).data.keepScreenAwakeEnabled
+        )
+        collector.cancel()
+    }
+
     @After
     fun tearDown() = runTest(testDispatcher) {
         viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() }
@@ -1001,6 +1043,7 @@ class DownloadViewModelTest {
         initialId: Long? = 20L,
         downloadIdsFlow: MutableStateFlow<List<Long>> = MutableStateFlow(listOf(10L, 20L, 30L)),
         downloadsWithMetadataFlow: MutableStateFlow<List<DownloadWithMetadata>>? = null,
+        keepScreenAwakeEnabledFlow: MutableStateFlow<Boolean> = MutableStateFlow(false),
     ): DownloadViewModel {
         `when`(getDownloadsWithMetadataAsFlowUseCase.invoke(false))
             .thenReturn(
@@ -1010,6 +1053,10 @@ class DownloadViewModelTest {
             )
         `when`(getDownloadsWithMetadataAsFlowUseCase.invoke(true))
             .thenReturn(flowOf(emptyList()))
+        `when`(settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase)
+            .thenReturn(getKeepScreenAwakeEnabledSettingAsFlowUseCase)
+        `when`(getKeepScreenAwakeEnabledSettingAsFlowUseCase.invoke())
+            .thenReturn(keepScreenAwakeEnabledFlow)
         `when`(downloadWithMetadataUseCase.getDownloadsWithMetadataAsFlowUseCase)
             .thenReturn(getDownloadsWithMetadataAsFlowUseCase)
 
@@ -1049,6 +1096,7 @@ class DownloadViewModelTest {
             clearNotificationsByDownloadIdUseCase = clearNotificationsByDownloadIdUseCase,
             startDownloadUseCase = startDownloadUseCase,
             requestRefreshDownloadMetadataUseCase = requestRefreshDownloadMetadataUseCase,
+            settingsUseCase = settingsUseCase,
             downloadWithMetadataUseCase = downloadWithMetadataUseCase,
             isDownloadThumbnailAvailableUseCase = isDownloadThumbnailAvailableUseCase,
         ).also { viewModels += it }

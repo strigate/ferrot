@@ -62,6 +62,7 @@ fun SettingsScreen(
         onBackClick = { backDispatcher?.onBackPressed() },
         onSetWifiOnlyDownloadsEnabled = viewModel::setWifiOnlyDownloadsEnabled,
         onSetAutomaticDuplicateDownloadDeletionEnabled = viewModel::setAutomaticDuplicateDownloadDeletionEnabled,
+        onSetKeepScreenAwakeEnabled = viewModel::setKeepScreenAwakeEnabled,
         onSetCookiesEnabled = viewModel::setCookiesEnabled,
         onSetLeftSwipeAction = viewModel::setLeftSwipeAction,
         onSetRightSwipeAction = viewModel::setRightSwipeAction,
@@ -79,6 +80,7 @@ internal fun SettingsScreenContent(
     onBackClick: () -> Unit,
     onSetWifiOnlyDownloadsEnabled: (Boolean) -> Unit,
     onSetAutomaticDuplicateDownloadDeletionEnabled: (Boolean) -> Unit,
+    onSetKeepScreenAwakeEnabled: (Boolean) -> Unit,
     onSetCookiesEnabled: (Boolean) -> Unit,
     onSetLeftSwipeAction: (DownloadSwipeActionUiData) -> Unit,
     onSetRightSwipeAction: (DownloadSwipeActionUiData) -> Unit,
@@ -115,6 +117,7 @@ internal fun SettingsScreenContent(
                             data = state.data,
                             onSetWifiOnlyDownloadsEnabled = onSetWifiOnlyDownloadsEnabled,
                             onSetAutomaticDuplicateDownloadDeletionEnabled = onSetAutomaticDuplicateDownloadDeletionEnabled,
+                            onSetKeepScreenAwakeEnabled = onSetKeepScreenAwakeEnabled,
                             onSetCookiesEnabled = onSetCookiesEnabled,
                             onSetLeftSwipeAction = onSetLeftSwipeAction,
                             onSetRightSwipeAction = onSetRightSwipeAction,
@@ -148,6 +151,7 @@ private fun SettingsContent(
     data: SettingsUiData,
     onSetWifiOnlyDownloadsEnabled: (Boolean) -> Unit,
     onSetAutomaticDuplicateDownloadDeletionEnabled: (Boolean) -> Unit,
+    onSetKeepScreenAwakeEnabled: (Boolean) -> Unit,
     onSetCookiesEnabled: (Boolean) -> Unit,
     onSetLeftSwipeAction: (DownloadSwipeActionUiData) -> Unit,
     onSetRightSwipeAction: (DownloadSwipeActionUiData) -> Unit,
@@ -176,10 +180,17 @@ private fun SettingsContent(
             SettingsSectionDivider()
             SwitchSetting(
                 text = stringResource(id = R.string.settings_title_automatic_duplicate_deletion),
-                extraBottomPadding = refineryDimens.spacingXSmall,
                 description = stringResource(id = R.string.settings_description_automatic_duplicate_deletion),
                 checked = data.automaticDuplicateDownloadDeletionEnabled,
                 onCheckedChange = onSetAutomaticDuplicateDownloadDeletionEnabled,
+            )
+            SettingsSectionDivider()
+            SwitchSetting(
+                text = stringResource(R.string.settings_title_keep_screen_awake),
+                extraBottomPadding = refineryDimens.spacingXSmall,
+                description = stringResource(R.string.settings_description_keep_screen_awake),
+                checked = data.keepScreenAwakeEnabled,
+                onCheckedChange = onSetKeepScreenAwakeEnabled,
             )
         }
         Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))

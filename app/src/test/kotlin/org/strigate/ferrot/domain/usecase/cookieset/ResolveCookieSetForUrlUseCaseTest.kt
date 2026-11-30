@@ -125,6 +125,8 @@ class ResolveCookieSetForUrlUseCaseTest {
     private class FakeSettingsRepository(
         private val cookiesEnabled: Boolean,
     ) : SettingsRepository {
+        override suspend fun saveKeepScreenAwakeEnabled(enabled: Boolean) = error("unused")
+        override fun getKeepScreenAwakeEnabledAsFlow(): Flow<Boolean> = error("unused")
         override suspend fun saveWifiOnlyDownloadsEnabled(enabled: Boolean) = error("unused")
         override fun getWifiOnlyDownloadsEnabledAsFlow(): Flow<Boolean> = error("unused")
         override suspend fun saveAutomaticDuplicateDownloadDeletionEnabled(enabled: Boolean) =

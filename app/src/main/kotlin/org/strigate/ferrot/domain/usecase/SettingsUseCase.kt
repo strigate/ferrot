@@ -5,6 +5,7 @@ import org.strigate.ferrot.domain.usecase.settings.GetAutomaticDependencyUpdates
 import org.strigate.ferrot.domain.usecase.settings.GetAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetCookiesEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetIncludeAttributionEnabledSettingAsFlowUseCase
+import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetLeftSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetRemoveMediaMetadataEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetRightSwipeActionSettingAsFlowUseCase
@@ -14,6 +15,7 @@ import org.strigate.ferrot.domain.usecase.settings.SaveAutomaticDependencyUpdate
 import org.strigate.ferrot.domain.usecase.settings.SaveAutomaticDuplicateDownloadDeletionEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveCookiesEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveIncludeAttributionEnabledSettingUseCase
+import org.strigate.ferrot.domain.usecase.settings.SaveKeepScreenAwakeEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveLeftSwipeActionSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveRemoveMediaMetadataEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveRightSwipeActionSettingUseCase
@@ -25,6 +27,8 @@ class SettingsUseCase @Inject constructor(
     val getWifiOnlyDownloadsEnabledSettingAsFlowUseCase: GetWifiOnlyDownloadsEnabledSettingAsFlowUseCase,
     val saveAutomaticDuplicateDownloadDeletionEnabledSettingUseCase: SaveAutomaticDuplicateDownloadDeletionEnabledSettingUseCase,
     val getAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase: GetAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase,
+    val saveKeepScreenAwakeEnabledSettingUseCase: SaveKeepScreenAwakeEnabledSettingUseCase,
+    val getKeepScreenAwakeEnabledSettingAsFlowUseCase: GetKeepScreenAwakeEnabledSettingAsFlowUseCase,
     val saveCookiesEnabledSettingUseCase: SaveCookiesEnabledSettingUseCase,
     val getCookiesEnabledSettingAsFlowUseCase: GetCookiesEnabledSettingAsFlowUseCase,
     val saveLeftSwipeActionSettingUseCase: SaveLeftSwipeActionSettingUseCase,
