@@ -161,7 +161,7 @@
     <!-- Settings: descriptions -->
     <string name="settings_description_download_wifi_only">Restrict downloads to Wi-Fi connections only</string>
     <string name="settings_description_automatic_duplicate_deletion">Automatically delete older downloads when an exact duplicate is found.</string>
-    <string name="settings_description_keep_screen_awake">Keep the screen on when viewing downloads.</string>
+    <string name="settings_description_keep_screen_awake" tools:ignore="Typos">Keep the screen on on download screens.</string>
     <string name="settings_description_use_cookies">Use saved cookies for matching downloads.</string>
     <string name="settings_description_manage_cookies">Add or delete cookies.</string>
     <string name="settings_description_swipe_left">Select the left swipe action</string>
