@@ -79,6 +79,12 @@ class StringTest {
     }
 
     @Test
+    fun guessMimeType_recognizesMatroskaVideos() {
+        assertEquals("video/*", "/downloads/video.mkv".guessMimeType())
+        assertEquals("video/*", "/downloads/video.MKV".guessMimeType())
+    }
+
+    @Test
     fun guessMimeType_mapsKnownTypesAndFallsBackToWildcard() {
         assertEquals("video/*", "movie.webm".guessMimeType())
         assertEquals("audio/*", "track.m4a".guessMimeType())
