@@ -40,7 +40,7 @@ fun String.toSafeFileName(maxBytes: Int = 120): String {
 fun String.guessMimeType(): String {
     val extension = substringAfterLast('.', "").lowercase()
     return when (extension) {
-        "mp4", "m4v", "mov", "webm" -> "video/*"
+        "mp4", "m4v", "mov", "webm", "mkv" -> "video/*"
         "mp3", "m4a", "aac", "opus" -> "audio/*"
         "jpg", "jpeg", "png", "webp" -> "image/*"
         "pdf" -> "application/pdf"
