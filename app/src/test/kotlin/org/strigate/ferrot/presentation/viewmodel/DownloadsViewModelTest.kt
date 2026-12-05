@@ -62,6 +62,7 @@ import org.strigate.ferrot.domain.usecase.state.GetArchivedDownloadsGridLayoutEn
 import org.strigate.ferrot.domain.usecase.state.GetDownloadsGridLayoutEnabledUseCase
 import org.strigate.ferrot.domain.usecase.state.ToggleArchivedDownloadsGridLayoutEnabledUseCase
 import org.strigate.ferrot.domain.usecase.state.ToggleDownloadsGridLayoutEnabledUseCase
+import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.event.DownloadsEvent
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
@@ -150,6 +151,9 @@ class DownloadsViewModelTest {
 
     @Mock
     private lateinit var toggleArchivedDownloadsGridLayoutEnabledUseCase: ToggleArchivedDownloadsGridLayoutEnabledUseCase
+
+    @Mock
+    private lateinit var getKeepScreenAwakeEnabledSettingAsFlowUseCase: GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 
     @Before
     fun setUp() {
@@ -953,6 +957,42 @@ class DownloadsViewModelTest {
         collector.cancel()
     }
 
+    @Test
+    fun uiState_updatesKeepScreenAwakeSetting() = runTest(testDispatcher) {
+        val keepScreenAwakeEnabledFlow = MutableStateFlow(false)
+        val viewModel = createViewModel(
+            keepScreenAwakeEnabledFlow = keepScreenAwakeEnabledFlow,
+            downloadsFlow = MutableStateFlow(emptyList()),
+            updateFlow = MutableStateFlow(null),
+        )
+        val collector = backgroundScope.launch {
+            viewModel.uiState.collect()
+        }
+        advanceUntilIdle()
+
+        assertEquals(
+            false,
+            (viewModel.uiState.value as DownloadsUiState.Data).data.keepScreenAwakeEnabled
+        )
+
+        keepScreenAwakeEnabledFlow.value = true
+        advanceUntilIdle()
+
+        assertEquals(
+            true,
+            (viewModel.uiState.value as DownloadsUiState.Data).data.keepScreenAwakeEnabled
+        )
+
+        keepScreenAwakeEnabledFlow.value = false
+        advanceUntilIdle()
+
+        assertEquals(
+            false,
+            (viewModel.uiState.value as DownloadsUiState.Data).data.keepScreenAwakeEnabled
+        )
+        collector.cancel()
+    }
+
     @After
     fun tearDown() = runTest(testDispatcher) {
         viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() }
@@ -968,6 +1008,7 @@ class DownloadsViewModelTest {
         leftSwipeActionFlow: Flow<DownloadSwipeAction> = MutableStateFlow(DownloadSwipeAction.ARCHIVE),
         rightSwipeActionFlow: Flow<DownloadSwipeAction> = MutableStateFlow(DownloadSwipeAction.DELETE),
         archived: Boolean = false,
+        keepScreenAwakeEnabledFlow: MutableStateFlow<Boolean> = MutableStateFlow(false),
     ): DownloadsViewModel {
         `when`(getDownloadsWithMetadataAsFlowUseCase.invoke(false))
             .thenReturn(downloadsFlow)
@@ -975,6 +1016,10 @@ class DownloadsViewModelTest {
             .thenReturn(archivedDownloadsFlow)
         `when`(getAvailableUpdateAsFlowUseCase.invoke())
             .thenReturn(updateFlow)
+        `when`(settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase)
+            .thenReturn(getKeepScreenAwakeEnabledSettingAsFlowUseCase)
+        `when`(getKeepScreenAwakeEnabledSettingAsFlowUseCase.invoke())
+            .thenReturn(keepScreenAwakeEnabledFlow)
         `when`(downloadWithMetadataUseCase.getDownloadsWithMetadataAsFlowUseCase)
             .thenReturn(getDownloadsWithMetadataAsFlowUseCase)
         `when`(availableUpdateUseCase.getAvailableUpdateAsFlowUseCase)

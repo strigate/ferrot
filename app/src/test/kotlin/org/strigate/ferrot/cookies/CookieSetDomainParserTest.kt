@@ -28,6 +28,57 @@ class CookieSetDomainParserTest {
     }
 
     @Test
+    fun parseDomainList_deduplicatesNewlineSeparatedDomains() {
+        val result = parser.parseDomainList(
+            rawDomains = "Example.com\n.example.com, other.com",
+            includeSubdomains = false,
+        )
+
+        assertEquals(
+            listOf(
+                ParsedCookieDomain("example.com", includeSubdomains = false),
+                ParsedCookieDomain("other.com", includeSubdomains = false),
+            ),
+            result,
+        )
+    }
+
+    @Test
+    fun parseNetscapeDomains_returnsEmptyListForMissingFile() {
+        val file = temporaryFolder.root.resolve("missing-cookies.txt")
+
+        assertEquals(emptyList<ParsedCookieDomain>(), parser.parseNetscapeDomains(file))
+    }
+
+    @Test
+    fun parseDomainList_removesPortAndPath() {
+        val result = parser.parseDomainList(
+            rawDomains = "https://Example.com:8443/login",
+            includeSubdomains = true,
+        )
+
+        assertEquals(listOf(ParsedCookieDomain("example.com", includeSubdomains = true)), result)
+    }
+
+    @Test
+    fun parseNetscapeDomains_ignoresCommentsAndIncompleteRows() {
+        val file = temporaryFolder.newFile("cookies.txt").apply {
+            writeText(
+                text = """
+                # Comment
+                example.com TRUE / TRUE 0
+                valid.example FALSE / TRUE 0 name value
+                """.trimIndent(),
+            )
+        }
+
+        assertEquals(
+            listOf(ParsedCookieDomain("valid.example", includeSubdomains = false)),
+            parser.parseNetscapeDomains(file),
+        )
+    }
+
+    @Test
     fun parseNetscapeDomains_readsNormalAndHttpOnlyCookieDomains() {
         val file = temporaryFolder.newFile("cookies.txt").apply {
             writeText(

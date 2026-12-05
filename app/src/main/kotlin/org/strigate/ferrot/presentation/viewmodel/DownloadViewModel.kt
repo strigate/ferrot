@@ -33,6 +33,7 @@ import org.strigate.ferrot.domain.usecase.DownloadProgressUseCase
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.DownloadVideoUseCase
 import org.strigate.ferrot.domain.usecase.DownloadWithMetadataUseCase
+import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestRefreshDownloadMetadataUseCase
 import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
 import org.strigate.ferrot.domain.usecase.downloadmetadata.IsDownloadThumbnailAvailableUseCase
@@ -61,6 +62,7 @@ class DownloadViewModel @Inject constructor(
     private val startDownloadUseCase: StartDownloadUseCase,
     private val requestRefreshDownloadMetadataUseCase: RequestRefreshDownloadMetadataUseCase,
     private val isDownloadThumbnailAvailableUseCase: IsDownloadThumbnailAvailableUseCase,
+    private val settingsUseCase: SettingsUseCase,
     downloadWithMetadataUseCase: DownloadWithMetadataUseCase,
 ) : ViewModel() {
     private val initialId: Long? = savedStateHandle[Screen.Download.ARG_DOWNLOAD_ID]
@@ -147,7 +149,11 @@ class DownloadViewModel @Inject constructor(
     }
 
     private fun getUiState(): Flow<DownloadUiState> {
-        return combine(downloadIds, selectedId) { ids, currentSelectedId ->
+        return combine(
+            flow = downloadIds,
+            flow2 = selectedId,
+            flow3 = settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase(),
+        ) { ids, currentSelectedId, keepScreenAwakeEnabled ->
             val selectedOrDefaultId = when {
                 ids.isEmpty() -> null
                 currentSelectedId != null && currentSelectedId in ids -> currentSelectedId
@@ -158,10 +164,10 @@ class DownloadViewModel @Inject constructor(
                 DownloadUiData(
                     downloadIds = ids,
                     id = selectedOrDefaultId,
+                    keepScreenAwakeEnabled = keepScreenAwakeEnabled,
                 )
             )
-        }
-            .distinctUntilChanged()
+        }.distinctUntilChanged()
     }
 
     fun getDownloadPageUiData(downloadId: Long): Flow<DownloadPageUiData?> {

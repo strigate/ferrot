@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import org.strigate.ferrot.R
@@ -66,6 +67,16 @@ fun DownloadScreen(
         initialValue = DownloadMediaType.VIDEO,
     )
     val selectedPageData by viewModel.selectedPageData.collectAsStateWithLifecycle()
+    val keepScreenAwakeEnabled = (uiState as? DownloadUiState.Data)
+        ?.data
+        ?.keepScreenAwakeEnabled == true
+
+    LifecycleResumeEffect(keepScreenAwakeEnabled) {
+        view.keepScreenOn = keepScreenAwakeEnabled
+        onPauseOrDispose {
+            view.keepScreenOn = false
+        }
+    }
 
     val showConfirmDeleteDialog = remember { mutableStateOf(false) }
     val onNavigateBack = {
