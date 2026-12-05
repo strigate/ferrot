@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.5.0 - 2026-12-05
+### Added
+- Optional keep screen awake setting for download screens
+
+### Changed
+- Updated Compose BOM, Gradle and Mockito
+- Expanded parser edge case and keep screen awake setting regression coverage
+
+### Fixed
+- Recognized Matroska video files when resolving MIME types
+
 ## 2.4.2 - 2026-11-26
 ### Added
 - Added a Bluesky link to the About screen
