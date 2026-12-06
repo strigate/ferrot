@@ -287,8 +287,8 @@ dependencies {
     // Lifecycle
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.compose)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.runtime)
+    implementation(libs.androidx.lifecycle.viewmodel)
     // Compose
     @Suppress("AvoidDuplicateDependencies")
     implementation(platform(libs.androidx.compose.bom))
@@ -305,12 +305,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     // Work Manager
     implementation(libs.androidx.work.runtime)
-    implementation(libs.androidx.work.runtime.ktx)
     // Dagger / Hilt
     implementation(libs.dagger.hilt.android)
     ksp(libs.dagger.hilt.compiler)
     // Hilt
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.work)
     // Room
     ksp(libs.androidx.room.compiler)
