@@ -323,7 +323,6 @@ dependencies {
     // UUID Creator
     implementation(libs.uuid.creator)
     // Coil
-    implementation(libs.coil)
     implementation(libs.coil.compose)
     // Firebase
     implementation(platform(libs.firebase.bom))

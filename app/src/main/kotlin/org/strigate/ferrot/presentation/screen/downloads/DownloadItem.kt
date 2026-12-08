@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import coil3.size.Scale
 import kotlinx.coroutines.withContext
 import org.strigate.ferrot.R
 import org.strigate.ferrot.presentation.component.DownloadProgressSection
@@ -280,7 +279,6 @@ private fun DownloadPrimaryActionButton(
                     model = ImageRequest.Builder(context)
                         .data(it)
                         .crossfade(true)
-                        .scale(Scale.FILL)
                         .build(),
                     contentScale = ContentScale.Crop,
                     contentDescription = null,
