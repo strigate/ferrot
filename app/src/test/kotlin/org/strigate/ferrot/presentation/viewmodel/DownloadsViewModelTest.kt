@@ -56,13 +56,13 @@ import org.strigate.ferrot.domain.usecase.download.UpdateDownloadsSeenUseCase
 import org.strigate.ferrot.domain.usecase.downloadprogress.UpdateDownloadProgressUseCase
 import org.strigate.ferrot.domain.usecase.downloadwithmetadata.GetDownloadsWithMetadataAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDownloadIdUseCase
+import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetLeftSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetRightSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.state.GetArchivedDownloadsGridLayoutEnabledUseCase
 import org.strigate.ferrot.domain.usecase.state.GetDownloadsGridLayoutEnabledUseCase
 import org.strigate.ferrot.domain.usecase.state.ToggleArchivedDownloadsGridLayoutEnabledUseCase
 import org.strigate.ferrot.domain.usecase.state.ToggleDownloadsGridLayoutEnabledUseCase
-import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.event.DownloadsEvent
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
@@ -859,6 +859,10 @@ class DownloadsViewModelTest {
                 preferencesReady.await()
                 emit(DownloadSwipeAction.DELETE)
             },
+            keepScreenAwakeEnabledFlow = flow {
+                preferencesReady.await()
+                emit(true)
+            },
         )
         val collector = backgroundScope.launch { viewModel.uiState.collect() }
         runCurrent()
@@ -867,6 +871,7 @@ class DownloadsViewModelTest {
         assertEquals(listOf(1L), initial.downloads.map { it.id })
         assertNull(initial.availableUpdate)
         assertFalse(initial.gridLayoutEnabled)
+        assertFalse(initial.keepScreenAwakeEnabled)
         assertEquals(DownloadSwipeActionUiData.NONE, initial.leftSwipeAction)
         assertEquals(DownloadSwipeActionUiData.NONE, initial.rightSwipeAction)
 
@@ -876,9 +881,34 @@ class DownloadsViewModelTest {
         val loaded = (viewModel.uiState.value as DownloadsUiState.Data).data
         assertEquals("v2", loaded.availableUpdate?.tag)
         assertTrue(loaded.gridLayoutEnabled)
+        assertTrue(loaded.keepScreenAwakeEnabled)
         assertEquals(DownloadSwipeActionUiData.ARCHIVE, loaded.leftSwipeAction)
         assertEquals(DownloadSwipeActionUiData.DELETE, loaded.rightSwipeAction)
         collector.cancel()
+    }
+
+    @Test
+    fun uiState_catchesUpAfterRapidSharesWhileScreenIsStopped() = runTest(testDispatcher) {
+        val downloads = MutableStateFlow(emptyList<DownloadWithMetadata>())
+        val viewModel = createViewModel(
+            downloadsFlow = downloads,
+            updateFlow = MutableStateFlow(null),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect() }
+        runCurrent()
+        collector.cancelAndJoin()
+
+        repeat(50) { index ->
+            val download = createDownload(id = index + 1L, title = "Download $index")
+            downloads.value = listOf(download) + downloads.value
+            advanceTimeBy(20)
+        }
+
+        val resumed = backgroundScope.launch { viewModel.uiState.collect() }
+        runCurrent()
+        val data = (viewModel.uiState.value as DownloadsUiState.Data).data
+        assertEquals((50L downTo 1L).toList(), data.downloads.map { it.id })
+        resumed.cancel()
     }
 
     @Test
@@ -1008,7 +1038,7 @@ class DownloadsViewModelTest {
         leftSwipeActionFlow: Flow<DownloadSwipeAction> = MutableStateFlow(DownloadSwipeAction.ARCHIVE),
         rightSwipeActionFlow: Flow<DownloadSwipeAction> = MutableStateFlow(DownloadSwipeAction.DELETE),
         archived: Boolean = false,
-        keepScreenAwakeEnabledFlow: MutableStateFlow<Boolean> = MutableStateFlow(false),
+        keepScreenAwakeEnabledFlow: Flow<Boolean> = MutableStateFlow(false),
     ): DownloadsViewModel {
         `when`(getDownloadsWithMetadataAsFlowUseCase.invoke(false))
             .thenReturn(downloadsFlow)

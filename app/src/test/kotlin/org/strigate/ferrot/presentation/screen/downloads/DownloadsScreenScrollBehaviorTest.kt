@@ -77,7 +77,7 @@ class DownloadsScreenScrollBehaviorTest {
     }
 
     @Test
-    fun hasNewVisibleItem_returnsFalse_onInitialLoad() {
+    fun hasNewVisibleItem_returnsTrue_whenSharesPopulateAnEmptyList() {
         val shouldScroll = hasNewVisibleItem(
             previousItemIds = emptyList(),
             currentItemIds = listOf(3L, 2L, 1L),
@@ -85,7 +85,7 @@ class DownloadsScreenScrollBehaviorTest {
             searchQuery = "",
         )
 
-        assertFalse(shouldScroll)
+        assertTrue(shouldScroll)
     }
 
     @Test

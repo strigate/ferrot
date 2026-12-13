@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.strigate.ferrot.analytics.AnalyticsEvents
 import org.strigate.ferrot.analytics.AnalyticsLogger
+import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_KEEP_SCREEN_AWAKE_ENABLED
 import org.strigate.ferrot.app.Constants.State.DEFAULT_VALUE_ARCHIVED_DOWNLOADS_GRID_LAYOUT_ENABLED
 import org.strigate.ferrot.app.Constants.State.DEFAULT_VALUE_DOWNLOADS_GRID_LAYOUT_ENABLED
 import org.strigate.ferrot.app.di.module.DefaultDispatcher
@@ -109,7 +110,8 @@ class DownloadsViewModel @Inject constructor(
             flow2 = availableUpdateFlow,
             flow3 = searchQuery,
             flow4 = layoutAndSwipeActionsFlow,
-            flow5 = settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase(),
+            flow5 = settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase()
+                .onStart { emit(DEFAULT_VALUE_KEEP_SCREEN_AWAKE_ENABLED) },
         ) { downloadsWithMetadata, availableUpdate, query, layoutAndSwipeActions, keepScreenAwakeEnabled ->
             val (gridLayoutEnabled, leftSwipeAction, rightSwipeAction) = layoutAndSwipeActions
             val pendingDeleteIds = downloadsWithMetadata
