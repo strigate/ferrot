@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -85,7 +86,7 @@ class DownloadViewModel @Inject constructor(
         )
 
     private val _selectedId = MutableStateFlow(initialId)
-    val selectedId: StateFlow<Long?> = _selectedId
+    val selectedId = _selectedId.asStateFlow()
 
     val uiState = getUiState().stateIn(
         scope = viewModelScope,
