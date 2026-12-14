@@ -34,7 +34,7 @@ import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.DownloadWithMetadataUseCase
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.StopDownloadUseCase
 import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDownloadIdUseCase
 import org.strigate.ferrot.presentation.Screen
@@ -50,15 +50,15 @@ class DownloadsViewModel @Inject constructor(
     @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     savedStateHandle: SavedStateHandle,
     private val analyticsLogger: AnalyticsLogger,
-    private val downloadUseCase: DownloadUseCase,
-    private val stopDownloadsUseCase: StopDownloadUseCase,
-    private val startDownloadUseCase: StartDownloadUseCase,
-    private val availableUpdateUseCase: AvailableUpdateUseCase,
-    private val downloadProgressUseCase: DownloadProgressUseCase,
-    private val downloadWithMetadataUseCase: DownloadWithMetadataUseCase,
-    private val clearNotificationsByDownloadIdUseCase: ClearNotificationsByDownloadIdUseCase,
     private val settingsUseCase: SettingsUseCase,
     private val stateUseCase: StateUseCase,
+    private val downloadUseCase: DownloadUseCase,
+    private val downloadWithMetadataUseCase: DownloadWithMetadataUseCase,
+    private val downloadProgressUseCase: DownloadProgressUseCase,
+    private val availableUpdateUseCase: AvailableUpdateUseCase,
+    private val startDownloadCombinedUseCase: StartDownloadCombinedUseCase,
+    private val stopDownloadsUseCase: StopDownloadUseCase,
+    private val clearNotificationsByDownloadIdUseCase: ClearNotificationsByDownloadIdUseCase,
 ) : ViewModel() {
     val isArchived: Boolean = savedStateHandle[Screen.ARG_ARCHIVED] ?: false
 
@@ -196,7 +196,7 @@ class DownloadsViewModel @Inject constructor(
 
     fun retryDownload(downloadId: Long) = viewModelScope.launch {
         analyticsLogger.logEvent(AnalyticsEvents.DOWNLOAD_RETRY)
-        startDownloadUseCase(downloadId)
+        startDownloadCombinedUseCase(downloadId)
     }
 
     fun retryFailedDownloads() {
@@ -208,7 +208,7 @@ class DownloadsViewModel @Inject constructor(
         viewModelScope.launch {
             analyticsLogger.logEvent(AnalyticsEvents.DOWNLOADS_RETRY)
             failedDownloadIds.forEach { downloadId ->
-                startDownloadUseCase(downloadId)
+                startDownloadCombinedUseCase(downloadId)
             }
         }
     }

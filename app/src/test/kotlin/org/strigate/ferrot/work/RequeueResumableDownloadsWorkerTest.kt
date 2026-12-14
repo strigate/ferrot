@@ -21,7 +21,7 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
 import org.strigate.ferrot.domain.usecase.combined.GetResumableDownloadsCombinedUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -35,7 +35,7 @@ class RequeueResumableDownloadsWorkerTest {
     private lateinit var getResumableDownloads: GetResumableDownloadsCombinedUseCase
 
     @Mock
-    private lateinit var startDownload: StartDownloadUseCase
+    private lateinit var startDownload: StartDownloadCombinedUseCase
 
     @Before
     fun setUp() {
@@ -57,7 +57,7 @@ class RequeueResumableDownloadsWorkerTest {
             workerParameters = parameters,
             ioDispatcher = UnconfinedTestDispatcher(),
             getResumableDownloadsCombinedUseCase = getResumableDownloads,
-            startDownloadUseCase = startDownload,
+            startDownloadCombinedUseCase = startDownload,
         )
 
         assertTrue(doWork(worker) is ListenableWorker.Result.Success)

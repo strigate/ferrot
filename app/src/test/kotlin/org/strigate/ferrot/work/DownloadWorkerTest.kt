@@ -29,6 +29,7 @@ import org.mockito.Mock
 import org.mockito.MockedStatic
 import org.mockito.Mockito.CALLS_REAL_METHODS
 import org.mockito.Mockito.RETURNS_DEFAULTS
+import org.mockito.Mockito.`when`
 import org.mockito.Mockito.doAnswer
 import org.mockito.Mockito.doReturn
 import org.mockito.Mockito.mock
@@ -36,7 +37,6 @@ import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
-import org.mockito.Mockito.`when`
 import org.mockito.Mockito.withSettings
 import org.mockito.MockitoAnnotations
 import org.strigate.ferrot.R
@@ -75,6 +75,7 @@ import org.strigate.ferrot.domain.usecase.downloadvideo.SaveDownloadVideoUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.youtubedl_android.DownloadWithProgressUseCase
 import org.strigate.ferrot.domain.usecase.youtubedl_android.GetVideoInfoUseCase
+import org.strigate.ferrot.domain.work.BackgroundWorkScheduler
 import org.strigate.ferrot.test.MainDispatcherRule
 import java.io.File
 import java.util.UUID
@@ -170,6 +171,9 @@ class DownloadWorkerTest {
 
     @Mock
     private lateinit var workManager: WorkManagerImpl
+
+    @Mock
+    private lateinit var backgroundWorkScheduler: BackgroundWorkScheduler
 
     @Before
     fun setUp() {
@@ -752,6 +756,7 @@ class DownloadWorkerTest {
         downloadProgressUseCase = downloadProgressUseCase,
         downloadMetadataUseCase = downloadMetadataUseCase,
         deleteDownloadAndRelatedCombinedUseCase = deleteDownloadAndRelatedCombinedUseCase,
+        backgroundWorkScheduler = backgroundWorkScheduler,
     )
 
     private fun mockWorkerParameters(

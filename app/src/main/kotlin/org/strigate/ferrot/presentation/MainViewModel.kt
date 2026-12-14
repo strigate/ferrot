@@ -12,14 +12,14 @@ import org.strigate.ferrot.app.Constants.LOG_TAG
 import org.strigate.ferrot.domain.model.Download
 import org.strigate.ferrot.domain.model.DownloadStatus
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.util.UidUtil
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val downloadUseCase: DownloadUseCase,
-    private val startDownloadUseCase: StartDownloadUseCase,
+    private val startDownloadCombinedUseCase: StartDownloadCombinedUseCase,
 ) : ViewModel() {
     private val _navigateRoute = MutableStateFlow<NavigationEvent?>(null)
     val navigateRoute: StateFlow<NavigationEvent?> = _navigateRoute.asStateFlow()
@@ -67,7 +67,7 @@ class MainViewModel @Inject constructor(
             )
             if (downloadId != -1L) {
                 Log.d(LOG_TAG, "Saved download: downloadId=$downloadId")
-                startDownloadUseCase(downloadId)
+                startDownloadCombinedUseCase(downloadId)
             } else {
                 Log.e(LOG_TAG, "Could not save download")
             }

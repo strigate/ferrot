@@ -2,14 +2,6 @@ package org.strigate.ferrot.work
 
 import android.content.Context
 import android.util.Log
-import androidx.work.BackoffPolicy
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -21,8 +13,6 @@ import org.strigate.ferrot.BuildConfig
 import org.strigate.ferrot.R
 import org.strigate.ferrot.app.Constants
 import org.strigate.ferrot.app.Constants.LOG_TAG
-import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_DOWNLOAD_AVAILABLE_UPDATE
-import org.strigate.ferrot.app.Constants.Work.Name.PERIODIC_DOWNLOAD_AVAILABLE_UPDATE
 import org.strigate.ferrot.app.ForegroundCoroutineWorker
 import org.strigate.ferrot.app.NotificationService
 import org.strigate.ferrot.app.actions.availableUpdateNotificationExtras
@@ -32,9 +22,7 @@ import org.strigate.ferrot.app.provider.UpdatePathProvider
 import org.strigate.ferrot.domain.usecase.AvailableUpdateUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
 import org.strigate.ferrot.extensions.toast
-import org.strigate.ferrot.util.calculateDailyInitialDelayMillis
 import org.strigate.ferrot.util.isAppInForeground
-import org.strigate.ferrot.util.setExpeditedIfAllowed
 import org.strigate.ferrot.util.sha256
 import java.io.File
 import java.io.FileOutputStream
@@ -42,7 +30,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 class DownloadAvailableUpdateWorker(
     private val appContext: Context,
@@ -455,76 +442,5 @@ class DownloadAvailableUpdateWorker(
             Log.w(LOG_TAG, "DownloadAvailableUpdate: Failed to save last check timestamp", it)
         }
         return result
-    }
-
-    companion object {
-        fun enqueuePeriodicKeep(
-            context: Context,
-            flexHours: Long = 1,
-            targetHour: Int = 3,
-        ) {
-            cancelLegacyPeriodic(context)
-            val initialDelayMillis = calculateDailyInitialDelayMillis(targetHour)
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-
-            val periodicWorkRequest = PeriodicWorkRequestBuilder<DownloadAvailableUpdateWorker>(
-                repeatInterval = 1,
-                repeatIntervalTimeUnit = TimeUnit.DAYS,
-                flexTimeInterval = flexHours,
-                flexTimeIntervalUnit = TimeUnit.HOURS,
-            )
-                .setInitialDelay(initialDelayMillis, TimeUnit.MILLISECONDS)
-                .setConstraints(constraints)
-                .addTag(Constants.Work.Tag.DOWNLOAD_AVAILABLE_UPDATE)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
-                .build()
-
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                PERIODIC_DOWNLOAD_AVAILABLE_UPDATE,
-                ExistingPeriodicWorkPolicy.UPDATE,
-                periodicWorkRequest,
-            )
-        }
-
-        fun enqueueOneTimeReplace(
-            context: Context,
-        ) {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-
-            val oneTimeWorkRequest = OneTimeWorkRequestBuilder<DownloadAvailableUpdateWorker>()
-                .setConstraints(constraints)
-                .addTag(Constants.Work.Tag.DOWNLOAD_AVAILABLE_UPDATE)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
-                .setExpeditedIfAllowed()
-                .build()
-
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                ONETIME_DOWNLOAD_AVAILABLE_UPDATE,
-                ExistingWorkPolicy.REPLACE,
-                oneTimeWorkRequest,
-            )
-        }
-
-        fun cancelPeriodic(context: Context) {
-            cancelLegacyPeriodic(context)
-            WorkManager.getInstance(context)
-                .cancelUniqueWork(PERIODIC_DOWNLOAD_AVAILABLE_UPDATE)
-        }
-
-        private fun cancelLegacyPeriodic(context: Context) {
-            WorkManager.getInstance(context)
-                .cancelUniqueWork(LEGACY_PERIODIC_DOWNLOAD_AVAILABLE_UPDATE_FIRST)
-            WorkManager.getInstance(context)
-                .cancelUniqueWork(LEGACY_PERIODIC_DOWNLOAD_AVAILABLE_UPDATE_SECOND)
-        }
-
-        private const val LEGACY_PERIODIC_DOWNLOAD_AVAILABLE_UPDATE_FIRST =
-            "${Constants.APP_ID}.work.periodic.DOWNLOAD_AVAILABLE_UPDATE_FIRST"
-        private const val LEGACY_PERIODIC_DOWNLOAD_AVAILABLE_UPDATE_SECOND =
-            "${Constants.APP_ID}.work.periodic.DOWNLOAD_AVAILABLE_UPDATE_SECOND"
     }
 }
