@@ -40,7 +40,6 @@ import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDown
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.event.DownloadsEvent
 import org.strigate.ferrot.presentation.mapper.toUiData
-import org.strigate.ferrot.presentation.model.AvailableUpdateUiData
 import org.strigate.ferrot.presentation.model.DownloadsUiData
 import org.strigate.ferrot.presentation.model.isActive
 import org.strigate.ferrot.presentation.state.DownloadsUiState
@@ -136,13 +135,9 @@ class DownloadsViewModel @Inject constructor(
                 .asSequence()
                 .map { it.toUiData() }
                 .toList()
+            val availableUpdateUiData = availableUpdate
+                ?.toUiData()
 
-            val availableUpdateUiData = availableUpdate?.let {
-                AvailableUpdateUiData(
-                    localFilePath = it.localFilePath,
-                    tag = it.tag,
-                )
-            }
             DownloadsUiState.Data(
                 data = DownloadsUiData(
                     downloads = filteredDownloads,
