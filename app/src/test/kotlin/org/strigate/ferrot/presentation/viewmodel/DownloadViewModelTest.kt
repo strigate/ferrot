@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -407,6 +408,7 @@ class DownloadViewModelTest {
         viewModel.selectDownload(44L)
         advanceUntilIdle()
 
+        assertFalse(viewModel.selectedId is MutableStateFlow<*>)
         assertEquals(44L, viewModel.selectedId.value)
         assertEquals(DownloadMediaType.VIDEO, viewModel.selectedMedia.value)
 

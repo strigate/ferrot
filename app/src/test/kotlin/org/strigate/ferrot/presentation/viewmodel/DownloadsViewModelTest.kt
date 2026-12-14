@@ -323,6 +323,7 @@ class DownloadsViewModelTest {
         val longQuery = "A".repeat(150)
         viewModel.updateSearchQuery(longQuery)
 
+        assertFalse(viewModel.searchQuery is MutableStateFlow<*>)
         assertEquals(100, viewModel.searchQuery.value.length)
 
         viewModel.updateSearchQuery("download 2")
