@@ -17,7 +17,7 @@ import org.strigate.ferrot.app.Constants.LOG_TAG
 import org.strigate.ferrot.app.di.module.IoDispatcher
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
-import org.strigate.ferrot.work.DeleteAllDuplicateDownloadsWorker
+import org.strigate.ferrot.domain.work.BackgroundWorkScheduler
 import org.strigate.ferrot.work.RequeueResumableDownloadsWorker
 import javax.inject.Inject
 import kotlin.math.abs
@@ -35,6 +35,9 @@ class BootCompletedReceiver : BroadcastReceiver() {
 
     @Inject
     lateinit var settingsUseCase: SettingsUseCase
+
+    @Inject
+    lateinit var backgroundWorkScheduler: BackgroundWorkScheduler
 
     override fun onReceive(context: Context, intent: Intent) {
         if (
@@ -58,7 +61,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
                         .first()
 
                     if (automaticDuplicateDownloadDeletionEnabled) {
-                        DeleteAllDuplicateDownloadsWorker.enqueueDebouncedReplace(context)
+                        backgroundWorkScheduler.enqueueDuplicateDownloadDeletion()
                     }
                 }
             } catch (exception: CancellationException) {

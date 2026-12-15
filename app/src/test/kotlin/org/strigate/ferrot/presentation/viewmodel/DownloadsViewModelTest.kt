@@ -46,9 +46,9 @@ import org.strigate.ferrot.domain.usecase.DownloadWithMetadataUseCase
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
 import org.strigate.ferrot.domain.usecase.availableupdate.GetAvailableUpdateAsFlowUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadsDelayedUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadsImmediateUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
 import org.strigate.ferrot.domain.usecase.download.StopDownloadUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadStatusUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadsPendingDeleteUseCase
@@ -56,13 +56,13 @@ import org.strigate.ferrot.domain.usecase.download.UpdateDownloadsSeenUseCase
 import org.strigate.ferrot.domain.usecase.downloadprogress.UpdateDownloadProgressUseCase
 import org.strigate.ferrot.domain.usecase.downloadwithmetadata.GetDownloadsWithMetadataAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDownloadIdUseCase
+import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetLeftSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetRightSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.state.GetArchivedDownloadsGridLayoutEnabledUseCase
 import org.strigate.ferrot.domain.usecase.state.GetDownloadsGridLayoutEnabledUseCase
 import org.strigate.ferrot.domain.usecase.state.ToggleArchivedDownloadsGridLayoutEnabledUseCase
 import org.strigate.ferrot.domain.usecase.state.ToggleDownloadsGridLayoutEnabledUseCase
-import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.event.DownloadsEvent
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
@@ -90,7 +90,7 @@ class DownloadsViewModelTest {
     private lateinit var stopDownloadUseCase: StopDownloadUseCase
 
     @Mock
-    private lateinit var startDownloadUseCase: StartDownloadUseCase
+    private lateinit var startDownloadCombinedUseCase: StartDownloadCombinedUseCase
 
     @Mock
     private lateinit var availableUpdateUseCase: AvailableUpdateUseCase
@@ -323,6 +323,7 @@ class DownloadsViewModelTest {
         val longQuery = "A".repeat(150)
         viewModel.updateSearchQuery(longQuery)
 
+        assertFalse(viewModel.searchQuery is MutableStateFlow<*>)
         assertEquals(100, viewModel.searchQuery.value.length)
 
         viewModel.updateSearchQuery("download 2")
@@ -465,7 +466,7 @@ class DownloadsViewModelTest {
 
         verify(analyticsLogger)
             .logEvent(AnalyticsEvents.DOWNLOAD_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(11L)
     }
 
@@ -495,13 +496,13 @@ class DownloadsViewModelTest {
         assertEquals(setOf(1L, 4L), state.data.retryFailedDownloadIds)
         verify(analyticsLogger)
             .logEvent(AnalyticsEvents.DOWNLOADS_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(1L)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(4L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(2L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(3L)
 
         collector.cancel()
@@ -542,9 +543,9 @@ class DownloadsViewModelTest {
 
         verify(analyticsLogger)
             .logEvent(AnalyticsEvents.DOWNLOADS_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(1L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(2L)
 
         collector.cancel()
@@ -592,11 +593,11 @@ class DownloadsViewModelTest {
 
         verify(analyticsLogger)
             .logEvent(AnalyticsEvents.DOWNLOADS_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(2L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(1L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(3L)
         collector.cancel()
     }
@@ -859,6 +860,10 @@ class DownloadsViewModelTest {
                 preferencesReady.await()
                 emit(DownloadSwipeAction.DELETE)
             },
+            keepScreenAwakeEnabledFlow = flow {
+                preferencesReady.await()
+                emit(true)
+            },
         )
         val collector = backgroundScope.launch { viewModel.uiState.collect() }
         runCurrent()
@@ -867,6 +872,7 @@ class DownloadsViewModelTest {
         assertEquals(listOf(1L), initial.downloads.map { it.id })
         assertNull(initial.availableUpdate)
         assertFalse(initial.gridLayoutEnabled)
+        assertFalse(initial.keepScreenAwakeEnabled)
         assertEquals(DownloadSwipeActionUiData.NONE, initial.leftSwipeAction)
         assertEquals(DownloadSwipeActionUiData.NONE, initial.rightSwipeAction)
 
@@ -876,9 +882,34 @@ class DownloadsViewModelTest {
         val loaded = (viewModel.uiState.value as DownloadsUiState.Data).data
         assertEquals("v2", loaded.availableUpdate?.tag)
         assertTrue(loaded.gridLayoutEnabled)
+        assertTrue(loaded.keepScreenAwakeEnabled)
         assertEquals(DownloadSwipeActionUiData.ARCHIVE, loaded.leftSwipeAction)
         assertEquals(DownloadSwipeActionUiData.DELETE, loaded.rightSwipeAction)
         collector.cancel()
+    }
+
+    @Test
+    fun uiState_catchesUpAfterRapidSharesWhileScreenIsStopped() = runTest(testDispatcher) {
+        val downloads = MutableStateFlow(emptyList<DownloadWithMetadata>())
+        val viewModel = createViewModel(
+            downloadsFlow = downloads,
+            updateFlow = MutableStateFlow(null),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect() }
+        runCurrent()
+        collector.cancelAndJoin()
+
+        repeat(50) { index ->
+            val download = createDownload(id = index + 1L, title = "Download $index")
+            downloads.value = listOf(download) + downloads.value
+            advanceTimeBy(20)
+        }
+
+        val resumed = backgroundScope.launch { viewModel.uiState.collect() }
+        runCurrent()
+        val data = (viewModel.uiState.value as DownloadsUiState.Data).data
+        assertEquals((50L downTo 1L).toList(), data.downloads.map { it.id })
+        resumed.cancel()
     }
 
     @Test
@@ -1008,7 +1039,7 @@ class DownloadsViewModelTest {
         leftSwipeActionFlow: Flow<DownloadSwipeAction> = MutableStateFlow(DownloadSwipeAction.ARCHIVE),
         rightSwipeActionFlow: Flow<DownloadSwipeAction> = MutableStateFlow(DownloadSwipeAction.DELETE),
         archived: Boolean = false,
-        keepScreenAwakeEnabledFlow: MutableStateFlow<Boolean> = MutableStateFlow(false),
+        keepScreenAwakeEnabledFlow: Flow<Boolean> = MutableStateFlow(false),
     ): DownloadsViewModel {
         `when`(getDownloadsWithMetadataAsFlowUseCase.invoke(false))
             .thenReturn(downloadsFlow)
@@ -1061,15 +1092,15 @@ class DownloadsViewModelTest {
             defaultDispatcher = testDispatcher,
             savedStateHandle = SavedStateHandle(mapOf(Screen.ARG_ARCHIVED to archived)),
             analyticsLogger = analyticsLogger,
-            downloadUseCase = downloadUseCase,
-            stopDownloadsUseCase = stopDownloadUseCase,
-            startDownloadUseCase = startDownloadUseCase,
-            availableUpdateUseCase = availableUpdateUseCase,
-            downloadProgressUseCase = downloadProgressUseCase,
-            downloadWithMetadataUseCase = downloadWithMetadataUseCase,
-            clearNotificationsByDownloadIdUseCase = clearNotificationsByDownloadIdUseCase,
             settingsUseCase = settingsUseCase,
             stateUseCase = stateUseCase,
+            downloadUseCase = downloadUseCase,
+            downloadWithMetadataUseCase = downloadWithMetadataUseCase,
+            downloadProgressUseCase = downloadProgressUseCase,
+            availableUpdateUseCase = availableUpdateUseCase,
+            startDownloadCombinedUseCase = startDownloadCombinedUseCase,
+            stopDownloadsUseCase = stopDownloadUseCase,
+            clearNotificationsByDownloadIdUseCase = clearNotificationsByDownloadIdUseCase,
         ).also { viewModels += it }
     }
 

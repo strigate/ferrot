@@ -25,8 +25,8 @@ if (googleServicesPropertiesFile.exists()) {
 
 object BuildInfo {
     const val PACKAGE_NAME = "org.strigate.ferrot"
-    const val BASE_VERSION = "2.5.0"
-    const val VERSION_CODE = 43
+    const val BASE_VERSION = "2.5.1"
+    const val VERSION_CODE = 44
     const val VERSION_NAME = "$BASE_VERSION-$VERSION_CODE"
     const val ARTIFACT_BASE_NAME = "ferrot"
 }
@@ -287,8 +287,8 @@ dependencies {
     // Lifecycle
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.compose)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.runtime)
+    implementation(libs.androidx.lifecycle.viewmodel)
     // Compose
     @Suppress("AvoidDuplicateDependencies")
     implementation(platform(libs.androidx.compose.bom))
@@ -305,12 +305,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     // Work Manager
     implementation(libs.androidx.work.runtime)
-    implementation(libs.androidx.work.runtime.ktx)
     // Dagger / Hilt
     implementation(libs.dagger.hilt.android)
     ksp(libs.dagger.hilt.compiler)
     // Hilt
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.work)
     // Room
     ksp(libs.androidx.room.compiler)
@@ -324,7 +323,6 @@ dependencies {
     // UUID Creator
     implementation(libs.uuid.creator)
     // Coil
-    implementation(libs.coil)
     implementation(libs.coil.compose)
     // Firebase
     implementation(platform(libs.firebase.bom))

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.strigate.ferrot.analytics.AnalyticsEvents
 import org.strigate.ferrot.analytics.AnalyticsLogger
+import org.strigate.ferrot.app.Constants.Settings.DEFAULT_VALUE_KEEP_SCREEN_AWAKE_ENABLED
 import org.strigate.ferrot.app.Constants.State.DEFAULT_VALUE_ARCHIVED_DOWNLOADS_GRID_LAYOUT_ENABLED
 import org.strigate.ferrot.app.Constants.State.DEFAULT_VALUE_DOWNLOADS_GRID_LAYOUT_ENABLED
 import org.strigate.ferrot.app.di.module.DefaultDispatcher
@@ -32,13 +34,12 @@ import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.DownloadWithMetadataUseCase
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.StopDownloadUseCase
 import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDownloadIdUseCase
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.event.DownloadsEvent
 import org.strigate.ferrot.presentation.mapper.toUiData
-import org.strigate.ferrot.presentation.model.AvailableUpdateUiData
 import org.strigate.ferrot.presentation.model.DownloadsUiData
 import org.strigate.ferrot.presentation.model.isActive
 import org.strigate.ferrot.presentation.state.DownloadsUiState
@@ -49,20 +50,20 @@ class DownloadsViewModel @Inject constructor(
     @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     savedStateHandle: SavedStateHandle,
     private val analyticsLogger: AnalyticsLogger,
-    private val downloadUseCase: DownloadUseCase,
-    private val stopDownloadsUseCase: StopDownloadUseCase,
-    private val startDownloadUseCase: StartDownloadUseCase,
-    private val availableUpdateUseCase: AvailableUpdateUseCase,
-    private val downloadProgressUseCase: DownloadProgressUseCase,
-    private val downloadWithMetadataUseCase: DownloadWithMetadataUseCase,
-    private val clearNotificationsByDownloadIdUseCase: ClearNotificationsByDownloadIdUseCase,
     private val settingsUseCase: SettingsUseCase,
     private val stateUseCase: StateUseCase,
+    private val downloadUseCase: DownloadUseCase,
+    private val downloadWithMetadataUseCase: DownloadWithMetadataUseCase,
+    private val downloadProgressUseCase: DownloadProgressUseCase,
+    private val availableUpdateUseCase: AvailableUpdateUseCase,
+    private val startDownloadCombinedUseCase: StartDownloadCombinedUseCase,
+    private val stopDownloadsUseCase: StopDownloadUseCase,
+    private val clearNotificationsByDownloadIdUseCase: ClearNotificationsByDownloadIdUseCase,
 ) : ViewModel() {
     val isArchived: Boolean = savedStateHandle[Screen.ARG_ARCHIVED] ?: false
 
     private val _searchQuery = MutableStateFlow("")
-    val searchQuery: StateFlow<String> = _searchQuery
+    val searchQuery = _searchQuery.asStateFlow()
 
     private val _events = MutableSharedFlow<DownloadsEvent>()
     val events = _events.asSharedFlow()
@@ -109,7 +110,8 @@ class DownloadsViewModel @Inject constructor(
             flow2 = availableUpdateFlow,
             flow3 = searchQuery,
             flow4 = layoutAndSwipeActionsFlow,
-            flow5 = settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase(),
+            flow5 = settingsUseCase.getKeepScreenAwakeEnabledSettingAsFlowUseCase()
+                .onStart { emit(DEFAULT_VALUE_KEEP_SCREEN_AWAKE_ENABLED) },
         ) { downloadsWithMetadata, availableUpdate, query, layoutAndSwipeActions, keepScreenAwakeEnabled ->
             val (gridLayoutEnabled, leftSwipeAction, rightSwipeAction) = layoutAndSwipeActions
             val pendingDeleteIds = downloadsWithMetadata
@@ -133,13 +135,9 @@ class DownloadsViewModel @Inject constructor(
                 .asSequence()
                 .map { it.toUiData() }
                 .toList()
+            val availableUpdateUiData = availableUpdate
+                ?.toUiData()
 
-            val availableUpdateUiData = availableUpdate?.let {
-                AvailableUpdateUiData(
-                    localFilePath = it.localFilePath,
-                    tag = it.tag,
-                )
-            }
             DownloadsUiState.Data(
                 data = DownloadsUiData(
                     downloads = filteredDownloads,
@@ -198,7 +196,7 @@ class DownloadsViewModel @Inject constructor(
 
     fun retryDownload(downloadId: Long) = viewModelScope.launch {
         analyticsLogger.logEvent(AnalyticsEvents.DOWNLOAD_RETRY)
-        startDownloadUseCase(downloadId)
+        startDownloadCombinedUseCase(downloadId)
     }
 
     fun retryFailedDownloads() {
@@ -210,7 +208,7 @@ class DownloadsViewModel @Inject constructor(
         viewModelScope.launch {
             analyticsLogger.logEvent(AnalyticsEvents.DOWNLOADS_RETRY)
             failedDownloadIds.forEach { downloadId ->
-                startDownloadUseCase(downloadId)
+                startDownloadCombinedUseCase(downloadId)
             }
         }
     }

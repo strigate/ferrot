@@ -28,8 +28,6 @@ import org.strigate.ferrot.analytics.AnalyticsEvents
 import org.strigate.ferrot.analytics.AnalyticsLogger
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticAppUpdateWorkUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticDependencyUpdateWorkUseCase
 import org.strigate.ferrot.domain.usecase.availableupdate.RequestAppUpdateCheckUseCase
 import org.strigate.ferrot.domain.usecase.dependencyupdate.RequestDependencyUpdateCheckUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetAutomaticAppUpdatesEnabledSettingAsFlowUseCase
@@ -38,6 +36,8 @@ import org.strigate.ferrot.domain.usecase.settings.SaveAutomaticAppUpdatesEnable
 import org.strigate.ferrot.domain.usecase.settings.SaveAutomaticDependencyUpdatesEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.state.GetLastAvailableUpdateCheckMillisUseCase
 import org.strigate.ferrot.domain.usecase.state.GetLastDependencyUpdateCheckMillisUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticAppUpdateWorkUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticDependencyUpdateWorkUseCase
 import org.strigate.ferrot.presentation.state.UpdatesUiState
 import org.strigate.ferrot.test.MainDispatcherRule
 import java.io.IOException
@@ -269,11 +269,11 @@ class UpdatesViewModelTest {
         return UpdatesViewModel(
             analyticsLogger = analyticsLogger,
             settingsUseCase = settingsUseCase,
-            configureAutomaticAppUpdateWorkUseCase = configureAutomaticAppUpdateWorkUseCase,
-            configureAutomaticDependencyUpdateWorkUseCase = configureAutomaticDependencyUpdateWorkUseCase,
-            requestAppUpdateCheckUseCase = requestAppUpdateCheckUseCase,
-            requestDependencyUpdateCheckUseCase = requestDependencyUpdateCheckUseCase,
             stateUseCase = stateUseCase,
+            configureAutomaticAppUpdateWorkUseCase = configureAutomaticAppUpdateWorkUseCase,
+            requestAppUpdateCheckUseCase = requestAppUpdateCheckUseCase,
+            configureAutomaticDependencyUpdateWorkUseCase = configureAutomaticDependencyUpdateWorkUseCase,
+            requestDependencyUpdateCheckUseCase = requestDependencyUpdateCheckUseCase,
         ).also { viewModels += it }
     }
 

@@ -18,7 +18,7 @@ import org.strigate.ferrot.app.NotificationService
 import org.strigate.ferrot.app.di.WorkerFactory
 import org.strigate.ferrot.app.di.module.IoDispatcher
 import org.strigate.ferrot.app.receiver.AirplaneModeReceiver
-import org.strigate.ferrot.domain.usecase.combined.ConfigureBackgroundWorkUseCase
+import org.strigate.ferrot.domain.usecase.combined.ConfigureBackgroundWorkCombinedUseCase
 import org.strigate.ferrot.domain.usecase.dependencyupdate.RequestInitialDependencyUpdateCheckUseCase
 import javax.inject.Inject
 
@@ -40,7 +40,7 @@ class Ferrot : Application(), Configuration.Provider {
     lateinit var notificationService: NotificationService
 
     @Inject
-    lateinit var configureBackgroundWorkUseCase: ConfigureBackgroundWorkUseCase
+    lateinit var configureBackgroundWorkCombinedUseCase: ConfigureBackgroundWorkCombinedUseCase
 
     @Inject
     lateinit var firstRunState: FirstRunState
@@ -90,6 +90,6 @@ class Ferrot : Application(), Configuration.Provider {
     }
 
     private suspend fun configureWork() {
-        configureBackgroundWorkUseCase()
+        configureBackgroundWorkCombinedUseCase()
     }
 }

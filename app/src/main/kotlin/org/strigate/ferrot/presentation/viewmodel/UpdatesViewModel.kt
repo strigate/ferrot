@@ -17,10 +17,10 @@ import org.strigate.ferrot.analytics.AnalyticsEvents
 import org.strigate.ferrot.analytics.AnalyticsLogger
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticAppUpdateWorkUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticDependencyUpdateWorkUseCase
 import org.strigate.ferrot.domain.usecase.availableupdate.RequestAppUpdateCheckUseCase
 import org.strigate.ferrot.domain.usecase.dependencyupdate.RequestDependencyUpdateCheckUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticAppUpdateWorkUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticDependencyUpdateWorkUseCase
 import org.strigate.ferrot.presentation.event.UpdatesEvent
 import org.strigate.ferrot.presentation.model.UpdatesInfoUiData
 import org.strigate.ferrot.presentation.model.UpdatesSettingsUiData
@@ -32,11 +32,11 @@ import javax.inject.Inject
 class UpdatesViewModel @Inject constructor(
     private val analyticsLogger: AnalyticsLogger,
     private val settingsUseCase: SettingsUseCase,
+    private val stateUseCase: StateUseCase,
     private val configureAutomaticAppUpdateWorkUseCase: ConfigureAutomaticAppUpdateWorkUseCase,
     private val requestAppUpdateCheckUseCase: RequestAppUpdateCheckUseCase,
     private val configureAutomaticDependencyUpdateWorkUseCase: ConfigureAutomaticDependencyUpdateWorkUseCase,
     private val requestDependencyUpdateCheckUseCase: RequestDependencyUpdateCheckUseCase,
-    private val stateUseCase: StateUseCase,
 ) : ViewModel() {
     private val _event = MutableSharedFlow<UpdatesEvent>()
     val event = _event.asSharedFlow()

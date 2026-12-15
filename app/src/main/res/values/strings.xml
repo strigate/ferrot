@@ -11,8 +11,6 @@
 
     <!-- Notifications: titles and actions -->
     <string name="notification_title_summary">You have new notifications</string>
-    <string name="notification_title_download">Downloading</string>
-    <string name="notification_title_downloads_in_progress">Downloads in progress</string>
     <string name="notification_title_app_update">App update</string>
     <string name="notification_title_deleted">Deleted</string>
     <string name="notification_action_install">Install</string>
@@ -120,7 +118,6 @@
     <string name="toast_cookie_set_saved">Cookies saved</string>
     <string name="toast_cookie_set_deleted">Cookies deleted</string>
     <string name="toast_cookie_set_failed">Could not save cookies</string>
-    <string name="toast_cookie_set_preview_failed">Could not load cookies</string>
     <string name="toast_cookie_webview_invalid_url">Enter a valid site URL</string>
     <string name="toast_share_no_url">No link found in shared content</string>
     <string name="toast_share_failed">Could not share the download</string>
@@ -212,7 +209,6 @@
     <string name="content_description_retry">Retry</string>
     <string name="content_description_retry_failed">Retry failed</string>
     <string name="content_description_play">Play</string>
-    <string name="content_description_refresh_metadata">Refresh metadata</string>
     <string name="content_description_stop_download">Stop download</string>
     <string name="content_description_resume_download">Resume download</string>
     <string name="content_description_open_download">Open download</string>

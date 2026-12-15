@@ -1,4 +1,4 @@
-package org.strigate.ferrot.domain.usecase.download
+package org.strigate.ferrot.domain.usecase.combined
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -19,15 +19,16 @@ import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
-import org.strigate.ferrot.app.integration.DownloadWorkScheduler
 import org.strigate.ferrot.domain.model.DownloadStatus
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
+import org.strigate.ferrot.domain.usecase.download.UpdateDownloadStatusUseCase
 import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDownloadIdUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetWifiOnlyDownloadsEnabledSettingAsFlowUseCase
+import org.strigate.ferrot.domain.work.DownloadWorkScheduler
 import org.strigate.ferrot.test.MainDispatcherRule
 
-class StartDownloadUseCaseTest {
+class StartDownloadCombinedUseCaseTest {
     private lateinit var autoCloseable: AutoCloseable
 
     @get:Rule
@@ -159,7 +160,7 @@ class StartDownloadUseCaseTest {
         }
     }
 
-    private fun createUseCase() = StartDownloadUseCase(
+    private fun createUseCase() = StartDownloadCombinedUseCase(
         appContext = appContext,
         settingsUseCase = settingsUseCase,
         downloadUseCase = downloadUseCase,

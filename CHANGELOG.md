@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.5.1 - 2026-12-15
+### Changed
+- Updated Dagger, Coil, Firebase, KSP and Gradle and removed obsolete dependency declarations
+- Moved background work scheduling behind domain interfaces and extracted available update presentation mapping
+- Exposed download selection and search state as read-only flows and expanded regression coverage
+
+### Fixed
+- Refreshed the downloads layout after rapid shares and detected new downloads added to an empty list
+- Allowed downloads to display before the keep screen awake setting finishes loading
+
 ## 2.5.0 - 2026-12-05
 ### Added
 - Optional keep screen awake setting for download screens

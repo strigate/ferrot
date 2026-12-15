@@ -37,7 +37,7 @@ import org.strigate.ferrot.domain.usecase.DownloadMetadataUseCase
 import org.strigate.ferrot.domain.usecase.DownloadProgressUseCase
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.DownloadVideoUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.StopDownloadUseCase
 import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDownloadIdUseCase
 import java.io.File
@@ -71,7 +71,7 @@ class DownloadNotificationActionReceiver : BroadcastReceiver() {
     lateinit var downloadVideoUseCase: DownloadVideoUseCase
 
     @Inject
-    lateinit var startDownloadUseCase: StartDownloadUseCase
+    lateinit var startDownloadCombinedUseCase: StartDownloadCombinedUseCase
 
     @Inject
     lateinit var stopDownloadUseCase: StopDownloadUseCase
@@ -132,7 +132,7 @@ class DownloadNotificationActionReceiver : BroadcastReceiver() {
     }
 
     private suspend fun handleRetry(downloadId: Long) {
-        startDownloadUseCase(downloadId)
+        startDownloadCombinedUseCase(downloadId)
     }
 
     private suspend fun handleStop(downloadId: Long) {

@@ -3,13 +3,6 @@ package org.strigate.ferrot.work
 import android.content.Context
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.work.BackoffPolicy
-import androidx.work.Constraints
-import androidx.work.Data
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.yausername.youtubedl_android.YoutubeDL
 import kotlinx.coroutines.CoroutineDispatcher
@@ -24,8 +17,6 @@ import org.strigate.ferrot.analytics.AnalyticsEvents
 import org.strigate.ferrot.analytics.AnalyticsLogger
 import org.strigate.ferrot.app.Constants.LOG_TAG
 import org.strigate.ferrot.app.Constants.Work.Name.KEY_ID
-import org.strigate.ferrot.app.Constants.Work.Name.KEY_WIFI_ONLY_DOWNLOADS_ENABLED
-import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_DOWNLOAD
 import org.strigate.ferrot.app.ForegroundCoroutineWorker
 import org.strigate.ferrot.app.NotificationService
 import org.strigate.ferrot.app.actions.DownloadNotificationActionType
@@ -51,13 +42,13 @@ import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.YoutubeDlAndroidUseCase
 import org.strigate.ferrot.domain.usecase.combined.DeleteDownloadAndRelatedCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.MetadataRemovalException
+import org.strigate.ferrot.domain.work.BackgroundWorkScheduler
 import org.strigate.ferrot.extensions.extractFileExtension
 import org.strigate.ferrot.extensions.parseErrorMessage
 import org.strigate.ferrot.extensions.toSafeFileName
 import org.strigate.ferrot.extensions.toast
 import org.strigate.ferrot.util.sha256
 import java.io.File
-import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
 
@@ -78,6 +69,7 @@ class DownloadWorker(
     private val downloadProgressUseCase: DownloadProgressUseCase,
     private val downloadMetadataUseCase: DownloadMetadataUseCase,
     private val deleteDownloadAndRelatedCombinedUseCase: DeleteDownloadAndRelatedCombinedUseCase,
+    private val backgroundWorkScheduler: BackgroundWorkScheduler,
 ) : ForegroundCoroutineWorker(appContext, workerParameters) {
     private var _downloadId: Long = -1L
     private var downloadForegroundEnabled = false
@@ -414,7 +406,7 @@ class DownloadWorker(
                     .first()
 
                 if (automaticDuplicateDownloadDeletionEnabled) {
-                    DeleteAllDuplicateDownloadsWorker.enqueueDebouncedReplace(appContext)
+                    backgroundWorkScheduler.enqueueDuplicateDownloadDeletion()
                 }
                 DeleteAllOrphanDownloadFilesWorker.enqueueDebouncedReplace(appContext)
 
@@ -900,45 +892,4 @@ class DownloadWorker(
     }
 
     private data class Weights(val video: Double, val audio: Double)
-
-    companion object {
-        fun enqueueOneTimeReplace(
-            context: Context,
-            id: Long,
-            wifiOnlyDownloadsEnabled: Boolean,
-        ) {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(
-                    if (wifiOnlyDownloadsEnabled) {
-                        NetworkType.UNMETERED
-                    } else {
-                        NetworkType.CONNECTED
-                    },
-                )
-                .build()
-
-            val inputData = Data.Builder()
-                .putLong(KEY_ID, id)
-                .putBoolean(KEY_WIFI_ONLY_DOWNLOADS_ENABLED, wifiOnlyDownloadsEnabled)
-                .build()
-
-            val oneTimeWorkRequestBuilder = OneTimeWorkRequestBuilder<DownloadWorker>()
-                .setConstraints(constraints)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
-                .setInputData(inputData)
-                .build()
-
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                uniqueWorkName(id),
-                ExistingWorkPolicy.REPLACE,
-                oneTimeWorkRequestBuilder,
-            )
-        }
-
-        fun cancelUnique(context: Context, id: Long) {
-            WorkManager.getInstance(context).cancelUniqueWork(uniqueWorkName(id))
-        }
-
-        fun uniqueWorkName(downloadId: Long): String = "$ONETIME_DOWNLOAD-$downloadId"
-    }
 }
