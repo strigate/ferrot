@@ -35,8 +35,8 @@ import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.DownloadVideoUseCase
 import org.strigate.ferrot.domain.usecase.DownloadWithMetadataUseCase
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestRefreshDownloadMetadataUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
 import org.strigate.ferrot.domain.usecase.downloadmetadata.IsDownloadThumbnailAvailableUseCase
 import org.strigate.ferrot.domain.usecase.notifications.ClearNotificationsByDownloadIdUseCase
 import org.strigate.ferrot.presentation.Screen
@@ -54,17 +54,17 @@ class DownloadViewModel @Inject constructor(
     @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     savedStateHandle: SavedStateHandle,
     private val analyticsLogger: AnalyticsLogger,
+    private val settingsUseCase: SettingsUseCase,
     private val downloadUseCase: DownloadUseCase,
+    downloadWithMetadataUseCase: DownloadWithMetadataUseCase,
     private val downloadVideoUseCase: DownloadVideoUseCase,
     private val downloadAudioUseCase: DownloadAudioUseCase,
-    private val downloadProgressUseCase: DownloadProgressUseCase,
     private val downloadMetadataUseCase: DownloadMetadataUseCase,
-    private val clearNotificationsByDownloadIdUseCase: ClearNotificationsByDownloadIdUseCase,
-    private val startDownloadUseCase: StartDownloadUseCase,
-    private val requestRefreshDownloadMetadataUseCase: RequestRefreshDownloadMetadataUseCase,
+    private val downloadProgressUseCase: DownloadProgressUseCase,
     private val isDownloadThumbnailAvailableUseCase: IsDownloadThumbnailAvailableUseCase,
-    private val settingsUseCase: SettingsUseCase,
-    downloadWithMetadataUseCase: DownloadWithMetadataUseCase,
+    private val startDownloadCombinedUseCase: StartDownloadCombinedUseCase,
+    private val requestRefreshDownloadMetadataUseCase: RequestRefreshDownloadMetadataUseCase,
+    private val clearNotificationsByDownloadIdUseCase: ClearNotificationsByDownloadIdUseCase,
 ) : ViewModel() {
     private val initialId: Long? = savedStateHandle[Screen.Download.ARG_DOWNLOAD_ID]
     private val archived: Boolean = savedStateHandle[Screen.ARG_ARCHIVED] ?: false
@@ -328,7 +328,7 @@ class DownloadViewModel @Inject constructor(
     fun retryDownload(id: Long? = null) = viewModelScope.launch {
         val downloadId = resolveDownloadId(id) ?: return@launch
         analyticsLogger.logEvent(AnalyticsEvents.DOWNLOAD_RETRY)
-        startDownloadUseCase(downloadId)
+        startDownloadCombinedUseCase(downloadId)
     }
 
     fun onPageVisible(downloadId: Long) = viewModelScope.launch {

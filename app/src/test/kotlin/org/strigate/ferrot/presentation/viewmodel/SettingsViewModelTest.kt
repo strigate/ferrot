@@ -27,20 +27,20 @@ import org.strigate.ferrot.analytics.AnalyticsEvents
 import org.strigate.ferrot.analytics.AnalyticsLogger
 import org.strigate.ferrot.domain.model.DownloadSwipeAction
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
-import org.strigate.ferrot.domain.usecase.apply.ApplyWifiOnlyPolicyUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase
+import org.strigate.ferrot.domain.usecase.combined.ApplyWifiOnlyPolicyCombinedUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase
-import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetCookiesEnabledSettingAsFlowUseCase
+import org.strigate.ferrot.domain.usecase.settings.GetKeepScreenAwakeEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetLeftSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetRightSwipeActionSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetWifiOnlyDownloadsEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveAutomaticDuplicateDownloadDeletionEnabledSettingUseCase
-import org.strigate.ferrot.domain.usecase.settings.SaveKeepScreenAwakeEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveCookiesEnabledSettingUseCase
+import org.strigate.ferrot.domain.usecase.settings.SaveKeepScreenAwakeEnabledSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveLeftSwipeActionSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveRightSwipeActionSettingUseCase
 import org.strigate.ferrot.domain.usecase.settings.SaveWifiOnlyDownloadsEnabledSettingUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
 import org.strigate.ferrot.presentation.state.SettingsUiState
 import org.strigate.ferrot.test.MainDispatcherRule
@@ -76,7 +76,7 @@ class SettingsViewModelTest {
     private lateinit var saveAutomaticDuplicateDownloadDeletionEnabledSettingUseCase: SaveAutomaticDuplicateDownloadDeletionEnabledSettingUseCase
 
     @Mock
-    private lateinit var applyWifiOnlyPolicyUseCase: ApplyWifiOnlyPolicyUseCase
+    private lateinit var applyWifiOnlyPolicyCombinedUseCase: ApplyWifiOnlyPolicyCombinedUseCase
 
     @Mock
     private lateinit var configureAutomaticDuplicateDownloadDeletionWorkUseCase: ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase
@@ -192,7 +192,7 @@ class SettingsViewModelTest {
 
         verify(saveWifiOnlyDownloadsEnabledSettingUseCase)
             .invoke(true)
-        verify(applyWifiOnlyPolicyUseCase)
+        verify(applyWifiOnlyPolicyCombinedUseCase)
             .invoke(true)
     }
 
@@ -332,7 +332,7 @@ class SettingsViewModelTest {
         return SettingsViewModel(
             analyticsLogger = analyticsLogger,
             settingsUseCase = settingsUseCase,
-            applyWifiOnlyPolicyUseCase = applyWifiOnlyPolicyUseCase,
+            applyWifiOnlyPolicyCombinedUseCase = applyWifiOnlyPolicyCombinedUseCase,
             configureAutomaticDuplicateDownloadDeletionWorkUseCase = configureAutomaticDuplicateDownloadDeletionWorkUseCase,
         ).also { viewModels += it }
     }

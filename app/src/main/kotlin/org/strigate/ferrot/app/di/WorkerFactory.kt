@@ -26,8 +26,9 @@ import org.strigate.ferrot.domain.usecase.YoutubeDlAndroidUseCase
 import org.strigate.ferrot.domain.usecase.combined.DeleteDownloadAndRelatedCombinedUseCase
 import org.strigate.ferrot.domain.usecase.combined.GetResumableDownloadsCombinedUseCase
 import org.strigate.ferrot.domain.usecase.combined.RefreshDownloadMetadataCombinedUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.StopDownloadUseCase
+import org.strigate.ferrot.domain.work.BackgroundWorkScheduler
 import org.strigate.ferrot.work.DeleteAllDuplicateDownloadsWorker
 import org.strigate.ferrot.work.DeleteAllOrphanDownloadFilesWorker
 import org.strigate.ferrot.work.DeleteDownloadsWorker
@@ -49,24 +50,25 @@ class WorkerFactory @Inject constructor(
     private val analyticsLogger: AnalyticsLogger,
     private val notificationService: NotificationService,
     private val youtubeDlRuntimeInitializer: YoutubeDlRuntimeInitializer,
-    private val stateUseCase: StateUseCase,
-    private val settingsUseCase: SettingsUseCase,
-    private val cookieSetUseCase: CookieSetUseCase,
-    private val cookieFileStore: CookieFileStore,
-    private val updatePathProvider: UpdatePathProvider,
     private val downloadPathProvider: DownloadPathProvider,
-    private val availableUpdateUseCase: AvailableUpdateUseCase,
-    private val startDownloadUseCase: StartDownloadUseCase,
-    private val stopDownloadUseCase: StopDownloadUseCase,
-    private val getResumableDownloadsCombinedUseCase: GetResumableDownloadsCombinedUseCase,
-    private val deleteDownloadAndRelatedCombinedUseCase: DeleteDownloadAndRelatedCombinedUseCase,
-    private val refreshDownloadMetadataCombinedUseCase: RefreshDownloadMetadataCombinedUseCase,
+    private val updatePathProvider: UpdatePathProvider,
+    private val cookieFileStore: CookieFileStore,
+    private val settingsUseCase: SettingsUseCase,
+    private val stateUseCase: StateUseCase,
+    private val cookieSetUseCase: CookieSetUseCase,
     private val youtubeDlAndroidUseCase: YoutubeDlAndroidUseCase,
+    private val availableUpdateUseCase: AvailableUpdateUseCase,
     private val downloadUseCase: DownloadUseCase,
     private val downloadVideoUseCase: DownloadVideoUseCase,
     private val downloadAudioUseCase: DownloadAudioUseCase,
     private val downloadMetadataUseCase: DownloadMetadataUseCase,
     private val downloadProgressUseCase: DownloadProgressUseCase,
+    private val getResumableDownloadsCombinedUseCase: GetResumableDownloadsCombinedUseCase,
+    private val startDownloadCombinedUseCase: StartDownloadCombinedUseCase,
+    private val stopDownloadUseCase: StopDownloadUseCase,
+    private val deleteDownloadAndRelatedCombinedUseCase: DeleteDownloadAndRelatedCombinedUseCase,
+    private val refreshDownloadMetadataCombinedUseCase: RefreshDownloadMetadataCombinedUseCase,
+    private val backgroundWorkScheduler: BackgroundWorkScheduler,
 ) : WorkerFactory() {
     override fun createWorker(
         appContext: Context,
@@ -114,6 +116,7 @@ class WorkerFactory @Inject constructor(
                     downloadMetadataUseCase = downloadMetadataUseCase,
                     downloadProgressUseCase = downloadProgressUseCase,
                     deleteDownloadAndRelatedCombinedUseCase = deleteDownloadAndRelatedCombinedUseCase,
+                    backgroundWorkScheduler = backgroundWorkScheduler,
                 )
             }
 
@@ -123,7 +126,7 @@ class WorkerFactory @Inject constructor(
                     workerParameters = workerParameters,
                     ioDispatcher = ioDispatcher,
                     getResumableDownloadsCombinedUseCase = getResumableDownloadsCombinedUseCase,
-                    startDownloadUseCase = startDownloadUseCase,
+                    startDownloadCombinedUseCase = startDownloadCombinedUseCase,
                 )
             }
 

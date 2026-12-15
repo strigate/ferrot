@@ -13,8 +13,8 @@ import kotlinx.coroutines.launch
 import org.strigate.ferrot.analytics.AnalyticsEvents
 import org.strigate.ferrot.analytics.AnalyticsLogger
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
-import org.strigate.ferrot.domain.usecase.apply.ApplyWifiOnlyPolicyUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase
+import org.strigate.ferrot.domain.usecase.combined.ApplyWifiOnlyPolicyCombinedUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase
 import org.strigate.ferrot.presentation.mapper.toDomain
 import org.strigate.ferrot.presentation.mapper.toUiData
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
@@ -26,7 +26,7 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val analyticsLogger: AnalyticsLogger,
     private val settingsUseCase: SettingsUseCase,
-    private val applyWifiOnlyPolicyUseCase: ApplyWifiOnlyPolicyUseCase,
+    private val applyWifiOnlyPolicyCombinedUseCase: ApplyWifiOnlyPolicyCombinedUseCase,
     private val configureAutomaticDuplicateDownloadDeletionWorkUseCase: ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase,
 ) : ViewModel() {
     val uiState: StateFlow<SettingsUiState> = getUiState().stateIn(
@@ -71,7 +71,7 @@ class SettingsViewModel @Inject constructor(
     fun setWifiOnlyDownloadsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             settingsUseCase.saveWifiOnlyDownloadsEnabledSettingUseCase(enabled)
-            applyWifiOnlyPolicyUseCase(enabled)
+            applyWifiOnlyPolicyCombinedUseCase(enabled)
         }
     }
 

@@ -46,18 +46,18 @@ import org.strigate.ferrot.domain.model.DownloadProgress
 import org.strigate.ferrot.domain.model.DownloadStatus
 import org.strigate.ferrot.domain.model.DownloadVideo
 import org.strigate.ferrot.domain.model.DownloadWithMetadata
-import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.DownloadAudioUseCase
 import org.strigate.ferrot.domain.usecase.DownloadMetadataUseCase
 import org.strigate.ferrot.domain.usecase.DownloadProgressUseCase
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.DownloadVideoUseCase
 import org.strigate.ferrot.domain.usecase.DownloadWithMetadataUseCase
+import org.strigate.ferrot.domain.usecase.SettingsUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.GetDownloadByIdAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.download.GetDownloadByIdUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestDeleteDownloadsUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestRefreshDownloadMetadataUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadsSeenUseCase
 import org.strigate.ferrot.domain.usecase.downloadaudio.GetDownloadAudioByDownloadIdAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.downloadmetadata.GetDownloadMetadataByIdAsFlowUseCase
@@ -110,7 +110,7 @@ class DownloadViewModelTest {
     private lateinit var clearNotificationsByDownloadIdUseCase: ClearNotificationsByDownloadIdUseCase
 
     @Mock
-    private lateinit var startDownloadUseCase: StartDownloadUseCase
+    private lateinit var startDownloadCombinedUseCase: StartDownloadCombinedUseCase
 
     @Mock
     private lateinit var requestRefreshDownloadMetadataUseCase: RequestRefreshDownloadMetadataUseCase
@@ -224,7 +224,7 @@ class DownloadViewModelTest {
         verifyNoInteractions(
             updateDownloadsSeenUseCase,
             requestDeleteDownloadsUseCase,
-            startDownloadUseCase,
+            startDownloadCombinedUseCase,
             requestRefreshDownloadMetadataUseCase,
             getDownloadByIdAsFlowUseCase,
         )
@@ -564,9 +564,9 @@ class DownloadViewModelTest {
 
         verify(analyticsLogger, times(2))
             .logEvent(AnalyticsEvents.DOWNLOAD_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(88L)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(20L)
     }
 
@@ -1090,17 +1090,17 @@ class DownloadViewModelTest {
             defaultDispatcher = UnconfinedTestDispatcher(),
             savedStateHandle = savedStateHandle,
             analyticsLogger = analyticsLogger,
+            settingsUseCase = settingsUseCase,
             downloadUseCase = downloadUseCase,
+            downloadWithMetadataUseCase = downloadWithMetadataUseCase,
             downloadVideoUseCase = downloadVideoUseCase,
             downloadAudioUseCase = downloadAudioUseCase,
-            downloadProgressUseCase = downloadProgressUseCase,
             downloadMetadataUseCase = downloadMetadataUseCase,
-            clearNotificationsByDownloadIdUseCase = clearNotificationsByDownloadIdUseCase,
-            startDownloadUseCase = startDownloadUseCase,
-            requestRefreshDownloadMetadataUseCase = requestRefreshDownloadMetadataUseCase,
-            settingsUseCase = settingsUseCase,
-            downloadWithMetadataUseCase = downloadWithMetadataUseCase,
+            downloadProgressUseCase = downloadProgressUseCase,
             isDownloadThumbnailAvailableUseCase = isDownloadThumbnailAvailableUseCase,
+            startDownloadCombinedUseCase = startDownloadCombinedUseCase,
+            requestRefreshDownloadMetadataUseCase = requestRefreshDownloadMetadataUseCase,
+            clearNotificationsByDownloadIdUseCase = clearNotificationsByDownloadIdUseCase,
         ).also { viewModels += it }
     }
 

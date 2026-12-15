@@ -11,15 +11,16 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.strigate.ferrot.app.Constants.LOG_TAG
 import org.strigate.ferrot.domain.usecase.combined.GetResumableDownloadsCombinedUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.util.setExpeditedIfAllowed
+import org.strigate.ferrot.util.uniqueDownloadWorkName
 
 class RequeueResumableDownloadsWorker(
     appContext: Context,
     workerParameters: WorkerParameters,
     private val ioDispatcher: CoroutineDispatcher,
     private val getResumableDownloadsCombinedUseCase: GetResumableDownloadsCombinedUseCase,
-    private val startDownloadUseCase: StartDownloadUseCase,
+    private val startDownloadCombinedUseCase: StartDownloadCombinedUseCase,
 ) : CoroutineWorker(appContext, workerParameters) {
     override suspend fun doWork(): Result = withContext(ioDispatcher) {
         val resumableDownloads = getResumableDownloadsCombinedUseCase()
@@ -38,7 +39,7 @@ class RequeueResumableDownloadsWorker(
                 skippedTrackedCount++
                 return@forEach
             }
-            startDownloadUseCase(download.id)
+            startDownloadCombinedUseCase(download.id)
             restartedCount++
             Log.d(LOG_TAG, "$tag Requeued downloadId=${download.id}")
         }
@@ -54,7 +55,7 @@ class RequeueResumableDownloadsWorker(
 
     private fun hasTrackedDownloadWork(downloadId: Long): Boolean {
         val workInfos = WorkManager.getInstance(applicationContext)
-            .getWorkInfosForUniqueWork(DownloadWorker.uniqueWorkName(downloadId))
+            .getWorkInfosForUniqueWork(uniqueDownloadWorkName(downloadId))
             .get()
 
         return workInfos.any { workInfo ->

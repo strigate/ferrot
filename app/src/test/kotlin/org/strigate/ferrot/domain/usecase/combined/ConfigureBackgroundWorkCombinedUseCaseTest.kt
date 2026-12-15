@@ -14,17 +14,17 @@ import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
 import org.strigate.ferrot.app.integration.CookieFileStore
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticAppUpdateWorkUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticDependencyUpdateWorkUseCase
-import org.strigate.ferrot.domain.usecase.apply.ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase
 import org.strigate.ferrot.domain.usecase.cookieset.DeleteCookieSetsWithMissingFilesUseCase
 import org.strigate.ferrot.domain.usecase.orphancleanup.EnqueueOrphanDownloadFilesCleanupUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetAutomaticAppUpdatesEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetAutomaticDependencyUpdatesEnabledSettingAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.settings.GetAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticAppUpdateWorkUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticDependencyUpdateWorkUseCase
+import org.strigate.ferrot.domain.usecase.work.ConfigureAutomaticDuplicateDownloadDeletionWorkUseCase
 import org.strigate.ferrot.test.MainDispatcherRule
 
-class ConfigureBackgroundWorkUseCaseTest {
+class ConfigureBackgroundWorkCombinedUseCaseTest {
     private lateinit var autoCloseable: AutoCloseable
 
     @get:Rule
@@ -102,7 +102,7 @@ class ConfigureBackgroundWorkUseCaseTest {
         automaticAppUpdatesEnabledFlow: MutableStateFlow<Boolean>,
         automaticDependencyUpdatesEnabledFlow: MutableStateFlow<Boolean>,
         automaticDuplicateDownloadDeletionEnabledFlow: MutableStateFlow<Boolean>,
-    ): ConfigureBackgroundWorkUseCase {
+    ): ConfigureBackgroundWorkCombinedUseCase {
         `when`(getAutomaticAppUpdatesEnabledSettingAsFlowUseCase.invoke())
             .thenReturn(automaticAppUpdatesEnabledFlow)
         `when`(getAutomaticDependencyUpdatesEnabledSettingAsFlowUseCase.invoke())
@@ -116,12 +116,12 @@ class ConfigureBackgroundWorkUseCaseTest {
         `when`(settingsUseCase.getAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase)
             .thenReturn(getAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase)
 
-        return ConfigureBackgroundWorkUseCase(
+        return ConfigureBackgroundWorkCombinedUseCase(
+            cookieFileStore = cookieFileStore,
             settingsUseCase = settingsUseCase,
             configureAutomaticAppUpdateWorkUseCase = configureAutomaticAppUpdateWorkUseCase,
             configureAutomaticDependencyUpdateWorkUseCase = configureAutomaticDependencyUpdateWorkUseCase,
             configureAutomaticDuplicateDownloadDeletionWorkUseCase = configureAutomaticDuplicateDownloadDeletionWorkUseCase,
-            cookieFileStore = cookieFileStore,
             deleteCookieSetsWithMissingFilesUseCase = deleteCookieSetsWithMissingFilesUseCase,
             enqueueOrphanDownloadFilesCleanupUseCase = enqueueOrphanDownloadFilesCleanupUseCase,
         )

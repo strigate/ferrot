@@ -27,9 +27,9 @@ import org.strigate.ferrot.domain.model.Download
 import org.strigate.ferrot.domain.model.DownloadStatus
 import org.strigate.ferrot.domain.repository.DownloadRepository
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.GetDownloadByIdUseCase
 import org.strigate.ferrot.domain.usecase.download.SaveDownloadUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadsPendingDeleteUseCase
 import org.strigate.ferrot.test.MainDispatcherRule
 
@@ -48,7 +48,7 @@ class MainViewModelTest {
     private lateinit var downloadUseCase: DownloadUseCase
 
     @Mock
-    private lateinit var startDownloadUseCase: StartDownloadUseCase
+    private lateinit var startDownloadCombinedUseCase: StartDownloadCombinedUseCase
 
     @Mock
     private lateinit var downloadRepository: DownloadRepository
@@ -197,7 +197,7 @@ class MainViewModelTest {
         assertNotNull(savedDownload.uid)
         assertFalse(savedDownload.uid.isBlank())
 
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(12L)
     }
 
@@ -215,7 +215,7 @@ class MainViewModelTest {
         advanceUntilIdle()
 
         assertEquals("https://example.com/video", savedDownloads.single().url)
-        verifyNoInteractions(startDownloadUseCase)
+        verifyNoInteractions(startDownloadCombinedUseCase)
     }
 
     @Test
@@ -253,7 +253,7 @@ class MainViewModelTest {
 
         return MainViewModel(
             downloadUseCase = downloadUseCase,
-            startDownloadUseCase = startDownloadUseCase,
+            startDownloadCombinedUseCase = startDownloadCombinedUseCase,
         )
     }
 }

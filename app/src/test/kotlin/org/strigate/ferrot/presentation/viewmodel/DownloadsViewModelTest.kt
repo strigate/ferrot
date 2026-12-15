@@ -46,9 +46,9 @@ import org.strigate.ferrot.domain.usecase.DownloadWithMetadataUseCase
 import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
 import org.strigate.ferrot.domain.usecase.availableupdate.GetAvailableUpdateAsFlowUseCase
+import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadsDelayedUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadsImmediateUseCase
-import org.strigate.ferrot.domain.usecase.download.StartDownloadUseCase
 import org.strigate.ferrot.domain.usecase.download.StopDownloadUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadStatusUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadsPendingDeleteUseCase
@@ -90,7 +90,7 @@ class DownloadsViewModelTest {
     private lateinit var stopDownloadUseCase: StopDownloadUseCase
 
     @Mock
-    private lateinit var startDownloadUseCase: StartDownloadUseCase
+    private lateinit var startDownloadCombinedUseCase: StartDownloadCombinedUseCase
 
     @Mock
     private lateinit var availableUpdateUseCase: AvailableUpdateUseCase
@@ -466,7 +466,7 @@ class DownloadsViewModelTest {
 
         verify(analyticsLogger)
             .logEvent(AnalyticsEvents.DOWNLOAD_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(11L)
     }
 
@@ -496,13 +496,13 @@ class DownloadsViewModelTest {
         assertEquals(setOf(1L, 4L), state.data.retryFailedDownloadIds)
         verify(analyticsLogger)
             .logEvent(AnalyticsEvents.DOWNLOADS_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(1L)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(4L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(2L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(3L)
 
         collector.cancel()
@@ -543,9 +543,9 @@ class DownloadsViewModelTest {
 
         verify(analyticsLogger)
             .logEvent(AnalyticsEvents.DOWNLOADS_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(1L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(2L)
 
         collector.cancel()
@@ -593,11 +593,11 @@ class DownloadsViewModelTest {
 
         verify(analyticsLogger)
             .logEvent(AnalyticsEvents.DOWNLOADS_RETRY)
-        verify(startDownloadUseCase)
+        verify(startDownloadCombinedUseCase)
             .invoke(2L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(1L)
-        verify(startDownloadUseCase, never())
+        verify(startDownloadCombinedUseCase, never())
             .invoke(3L)
         collector.cancel()
     }
@@ -1092,15 +1092,15 @@ class DownloadsViewModelTest {
             defaultDispatcher = testDispatcher,
             savedStateHandle = SavedStateHandle(mapOf(Screen.ARG_ARCHIVED to archived)),
             analyticsLogger = analyticsLogger,
-            downloadUseCase = downloadUseCase,
-            stopDownloadsUseCase = stopDownloadUseCase,
-            startDownloadUseCase = startDownloadUseCase,
-            availableUpdateUseCase = availableUpdateUseCase,
-            downloadProgressUseCase = downloadProgressUseCase,
-            downloadWithMetadataUseCase = downloadWithMetadataUseCase,
-            clearNotificationsByDownloadIdUseCase = clearNotificationsByDownloadIdUseCase,
             settingsUseCase = settingsUseCase,
             stateUseCase = stateUseCase,
+            downloadUseCase = downloadUseCase,
+            downloadWithMetadataUseCase = downloadWithMetadataUseCase,
+            downloadProgressUseCase = downloadProgressUseCase,
+            availableUpdateUseCase = availableUpdateUseCase,
+            startDownloadCombinedUseCase = startDownloadCombinedUseCase,
+            stopDownloadsUseCase = stopDownloadUseCase,
+            clearNotificationsByDownloadIdUseCase = clearNotificationsByDownloadIdUseCase,
         ).also { viewModels += it }
     }
 
