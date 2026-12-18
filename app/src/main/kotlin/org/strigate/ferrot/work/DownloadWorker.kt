@@ -395,10 +395,6 @@ class DownloadWorker(
                     status = DownloadStatus.COMPLETED,
                     downloadId = downloadId,
                 )
-                downloadUseCase.updateDownloadCompletedAtUseCase(
-                    completedAtMillis = System.currentTimeMillis(),
-                    downloadId = downloadId,
-                )
                 analyticsLogger.logEvent(AnalyticsEvents.DOWNLOAD_COMPLETED)
 
                 val automaticDuplicateDownloadDeletionEnabled = settingsUseCase

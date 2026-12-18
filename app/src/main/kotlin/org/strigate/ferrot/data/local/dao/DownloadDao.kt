@@ -22,8 +22,8 @@ interface DownloadDao {
     @Query("SELECT * FROM download WHERE id = :id")
     fun getByIdAsFlow(id: Long): Flow<DownloadEntity?>
 
-    @Query("UPDATE download SET status = :status WHERE id = :id")
-    suspend fun updateStatusById(id: Long, status: DownloadStatus): Int
+    @Query("UPDATE download SET status = :status, completedAtMillis = :completedAtMillis WHERE id = :id")
+    suspend fun updateStatusById(id: Long, status: DownloadStatus, completedAtMillis: Long?): Int
 
     @Query("UPDATE download SET seen = :seen WHERE id IN (:ids)")
     suspend fun updateSeenByIds(ids: Collection<Long>, seen: Boolean): Int
@@ -39,9 +39,6 @@ interface DownloadDao {
 
     @Query("UPDATE download SET startedAtMillis = :startedAtMillis WHERE id = :id")
     suspend fun updateStartedAtById(id: Long, startedAtMillis: Long?): Int
-
-    @Query("UPDATE download SET completedAtMillis = :completedAtMillis WHERE id = :id")
-    suspend fun updateCompletedAtById(id: Long, completedAtMillis: Long?): Int
 
     @Query("DELETE FROM download WHERE id = :id")
     suspend fun deleteById(id: Long): Int

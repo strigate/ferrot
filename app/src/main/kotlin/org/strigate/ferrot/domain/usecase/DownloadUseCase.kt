@@ -10,7 +10,6 @@ import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadD
 import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadsDelayedUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadsImmediateUseCase
 import org.strigate.ferrot.domain.usecase.download.SaveDownloadUseCase
-import org.strigate.ferrot.domain.usecase.download.UpdateDownloadCompletedAtUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadErrorMessageUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadStartedAtUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadStatusUseCase
@@ -24,7 +23,6 @@ class DownloadUseCase @Inject constructor(
     val getAllDownloadsUseCase: GetAllDownloadsUseCase,
     val getDownloadByIdUseCase: GetDownloadByIdUseCase,
     val getDownloadByIdAsFlowUseCase: GetDownloadByIdAsFlowUseCase,
-    val updateDownloadCompletedAtUseCase: UpdateDownloadCompletedAtUseCase,
     val updateDownloadErrorMessageUseCase: UpdateDownloadErrorMessageUseCase,
     val updateDownloadsSeenUseCase: UpdateDownloadsSeenUseCase,
     val updateDownloadsArchivedUseCase: UpdateDownloadsArchivedUseCase,

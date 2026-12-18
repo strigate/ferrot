@@ -138,8 +138,18 @@ class DownloadRepositoryImplTest {
     }
 
     @Test
+    fun updateStatusById_forwardsCompletionTime() = runTest(testDispatcher) {
+        val repository = DownloadRepositoryImpl(downloadDao)
+
+        repository.updateStatusById(3L, DownloadStatus.COMPLETED, 200L)
+
+        verify(downloadDao)
+            .updateStatusById(3L, EntityStatus.COMPLETED, 200L)
+    }
+
+    @Test
     fun updateMethods_delegateToDao() = runTest(testDispatcher) {
-        `when`(downloadDao.updateStatusById(3L, EntityStatus.STOPPED))
+        `when`(downloadDao.updateStatusById(3L, EntityStatus.STOPPED, null))
             .thenReturn(1)
         `when`(downloadDao.updateErrorMessageById(3L, "boom"))
             .thenReturn(1)
@@ -151,24 +161,21 @@ class DownloadRepositoryImplTest {
             .thenReturn(2)
         `when`(downloadDao.updateStartedAtById(3L, 100L))
             .thenReturn(1)
-        `when`(downloadDao.updateCompletedAtById(3L, 200L))
-            .thenReturn(1)
         `when`(downloadDao.deleteById(3L))
             .thenReturn(1)
 
         val repository = DownloadRepositoryImpl(downloadDao)
 
-        assertEquals(1, repository.updateStatusById(3L, DownloadStatus.STOPPED))
+        assertEquals(1, repository.updateStatusById(3L, DownloadStatus.STOPPED, null))
         assertEquals(1, repository.updateErrorMessageById(3L, "boom"))
         assertEquals(2, repository.updateSeenByIds(setOf(3L, 4L), false))
         assertEquals(2, repository.updatePendingDeleteByIds(setOf(3L, 4L), true))
         assertEquals(2, repository.updateArchivedByIds(setOf(3L, 4L), true))
         assertEquals(1, repository.updateStartedAtById(3L, 100L))
-        assertEquals(1, repository.updateCompletedAtById(3L, 200L))
         assertEquals(1, repository.deleteById(3L))
 
         verify(downloadDao)
-            .updateStatusById(3L, EntityStatus.STOPPED)
+            .updateStatusById(3L, EntityStatus.STOPPED, null)
         verify(downloadDao)
             .updateErrorMessageById(3L, "boom")
         verify(downloadDao)
@@ -179,8 +186,6 @@ class DownloadRepositoryImplTest {
             .updateArchivedByIds(setOf(3L, 4L), true)
         verify(downloadDao)
             .updateStartedAtById(3L, 100L)
-        verify(downloadDao)
-            .updateCompletedAtById(3L, 200L)
         verify(downloadDao)
             .deleteById(3L)
     }
