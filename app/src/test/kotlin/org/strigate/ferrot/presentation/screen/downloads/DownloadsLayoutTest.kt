@@ -2,18 +2,27 @@ package org.strigate.ferrot.presentation.screen.downloads
 
 import android.app.Application
 import android.os.Looper
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.currentRecomposeScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -26,6 +35,8 @@ import org.strigate.ferrot.presentation.local.LocalIoDispatcher
 import org.strigate.ferrot.presentation.model.DownloadItemUiData
 import org.strigate.ferrot.presentation.model.DownloadStatusUiData
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
+import org.strigate.ferrot.presentation.model.DownloadsUiData
+import org.strigate.ferrot.presentation.state.DownloadsUiState
 import org.strigate.ferrot.presentation.theme.Dimens
 import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.refinery.theme.RefineryTheme
@@ -33,10 +44,33 @@ import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
-class ShareLayoutTest {
+class DownloadsLayoutTest {
     private var items by mutableStateOf(emptyList<DownloadItemUiData>())
     private var pendingDeleteIds by mutableStateOf(emptySet<Long>())
     private var measureGrid by mutableStateOf(true)
+
+    @Before
+    fun setUp() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+    }
+
+    @Test
+    fun freshScreenShowsDownloadsAfterLoadingWithoutTouch() {
+        for (loadingFrames in 2..6) {
+            assertFreshDownloadsDraw(loadingFrames = loadingFrames)
+        }
+    }
+
+    @Test
+    fun missedLoadingUpdateRecoversWithoutAnotherEmission() {
+        assertFreshDownloadsDraw(missUpdate = true)
+    }
+
+    @Test
+    fun firstDrawRecoversWhenParentAlreadyNeedsLayout() {
+        assertFreshDownloadsDraw(parentNeedsLayout = true)
+    }
 
     @Test
     fun newDownloadSurvivesAnotherUpdateBeforeFirstMeasure() {
@@ -100,15 +134,94 @@ class ShareLayoutTest {
 
     @After
     fun tearDown() {
-        // Drain disposal of the window recomposer before Robolectric resets the looper.
         advanceFrames(2)
+    }
+
+    private fun assertFreshDownloadsDraw(
+        loadingFrames: Int = 2,
+        missUpdate: Boolean = false,
+        parentNeedsLayout: Boolean = false,
+    ) {
+        val grid = LazyGridState()
+        val source = MutableStateFlow<DownloadsUiState>(DownloadsUiState.Loading)
+        lateinit var host: View
+        Robolectric.buildActivity(ComponentActivity::class.java).create().use { controller ->
+            controller.get().setContent {
+                RefineryTheme {
+                    CompositionLocalProvider(
+                        LocalDimens provides Dimens(),
+                        LocalIoDispatcher provides Dispatchers.IO,
+                    ) {
+                        host = LocalView.current
+                        val collected = source.collectAsStateWithLifecycle()
+                        val state = if (missUpdate) {
+                            Snapshot.withoutReadObservation { collected.value }
+                        } else {
+                            collected.value
+                        }
+                        DownloadsScreenContent(
+                            initialDrawModifier = Modifier.ensureInitialDraw(
+                                source = source,
+                                recomposeScope = currentRecomposeScope,
+                                loading = state is DownloadsUiState.Loading,
+                            ),
+                            uiState = state,
+                            inputSearchQuery = "",
+                            isArchived = false,
+                            onUpdateSearchQuery = {},
+                            onNavigateBack = {},
+                            onNavigateToDownload = {},
+                            onNavigateToArchived = {},
+                            onNavigateToSettings = {},
+                            onInstallAvailableUpdate = {},
+                            onStopDownload = {},
+                            onRetryDownload = {},
+                            onMarkDownloadsPendingDelete = { _, _ -> },
+                            onRequestDeletePendingDownloadsImmediate = {},
+                            onUpdateDownloadsArchived = { _, _ -> },
+                            onToggleDownloadsSeen = {},
+                            onRetryFailedDownloads = {},
+                            onStopAllDownloads = {},
+                            onToggleGridLayout = {},
+                            lazyGridState = grid,
+                        )
+                    }
+                }
+            }
+            controller.start().resume().visible()
+            advanceFrames(loadingFrames)
+            var readyToDraw = false
+            controller.get().window.decorView.viewTreeObserver.addOnPreDrawListener {
+                if (grid.layoutInfo.totalItemsCount == 10) {
+                    readyToDraw = true
+                }
+                true
+            }
+            if (parentNeedsLayout) {
+                (host.parent as View).forceLayout()
+            }
+            source.value = DownloadsUiState.Data(
+                DownloadsUiData(
+                    downloads = (1L..10L).map(::download),
+                    searchQuery = "",
+                    availableUpdate = null,
+                    pendingDeleteIds = emptySet(),
+                    retryFailedDownloadIds = emptySet(),
+                    gridLayoutEnabled = false,
+                    leftSwipeAction = DownloadSwipeActionUiData.NONE,
+                    rightSwipeAction = DownloadSwipeActionUiData.NONE,
+                    keepScreenAwakeEnabled = false,
+                ),
+            )
+            advanceFrames(30)
+            assertEquals(10, grid.layoutInfo.totalItemsCount)
+            assertEquals(1L, grid.layoutInfo.visibleItemsInfo.first().key)
+            assertTrue("The window never reached pre-draw with the loaded grid", readyToDraw)
+        }
     }
 
     private fun showDownloads(grid: LazyGridState) =
         Robolectric.buildActivity(ComponentActivity::class.java).apply {
-            // Indeterminate progress bars keep scheduling frames until paused.
-            ShadowChoreographer.setPaused(true)
-            ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
             setup()
             get().setContent {
                 RefineryTheme {
@@ -141,8 +254,11 @@ class ShareLayoutTest {
                                 )
                             },
                         ) { children, constraints ->
-                            val child =
-                                if (measureGrid) children.single().measure(constraints) else null
+                            val child = if (measureGrid) {
+                                children.single().measure(constraints)
+                            } else {
+                                null
+                            }
                             layout(constraints.maxWidth, constraints.maxHeight) {
                                 child?.place(0, 0)
                             }

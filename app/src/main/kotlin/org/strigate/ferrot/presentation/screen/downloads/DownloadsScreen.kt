@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -18,15 +19,19 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.RecomposeScope
+import androidx.compose.runtime.currentRecomposeScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -36,11 +41,17 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.strigate.ferrot.R
 import org.strigate.ferrot.helper.InstallHelper
 import org.strigate.ferrot.presentation.Screen
@@ -52,13 +63,13 @@ import org.strigate.ferrot.presentation.model.DownloadItemUiData
 import org.strigate.ferrot.presentation.model.isActive
 import org.strigate.ferrot.presentation.state.DownloadsUiState
 import org.strigate.ferrot.presentation.theme.LocalDimens
-import org.strigate.ferrot.presentation.util.LifecycleEffect
 import org.strigate.ferrot.presentation.util.UiFormatter
 import org.strigate.ferrot.presentation.viewmodel.DownloadsViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val SEARCH_FOCUS_DELAY_MILLIS = 357L
 private const val RETRY_FAILED_SCROLL_DELAY_MILLIS = 357L
+private const val INITIAL_DRAW_TIMEOUT_MILLIS = 357L
 
 @Composable
 fun DownloadsScreen(
@@ -71,6 +82,12 @@ fun DownloadsScreen(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val inputSearchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+
+    val initialDrawModifier = Modifier.ensureInitialDraw(
+        source = viewModel.uiState,
+        recomposeScope = currentRecomposeScope,
+        loading = uiState is DownloadsUiState.Loading,
+    )
     val isArchived = viewModel.isArchived
     val keepScreenAwakeEnabled = (uiState as? DownloadsUiState.Data)
         ?.data
@@ -95,10 +112,8 @@ fun DownloadsScreen(
             }
         }
     }
-    LifecycleEffect {
-        on(Lifecycle.Event.ON_START) {
-            viewModel.requestDeletePendingDownloadsImmediate()
-        }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.requestDeletePendingDownloadsImmediate()
     }
 
     DownloadsScreenContent(
@@ -127,6 +142,7 @@ fun DownloadsScreen(
         onRetryFailedDownloads = viewModel::retryFailedDownloads,
         onStopAllDownloads = viewModel::stopAllDownloads,
         onToggleGridLayout = viewModel::toggleGridLayoutEnabled,
+        initialDrawModifier = initialDrawModifier,
         modifier = modifier,
     )
 }
@@ -152,13 +168,14 @@ internal fun DownloadsScreenContent(
     onStopAllDownloads: () -> Unit,
     onToggleGridLayout: () -> Unit,
     modifier: Modifier = Modifier,
+    initialDrawModifier: Modifier = Modifier,
+    lazyGridState: LazyGridState = rememberLazyGridState(),
 ) {
     val view = LocalView.current
     val dimens = LocalDimens.current
     val density = LocalDensity.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    val lazyGridState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
     val searchFocusRequester = remember { FocusRequester() }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -326,7 +343,7 @@ internal fun DownloadsScreenContent(
                             !it.localFilePath.isNullOrBlank()
                         }
                         var bannerHeightPx by remember { mutableIntStateOf(0) }
-                        Box(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = initialDrawModifier.fillMaxSize()) {
                             DownloadsContent(
                                 items = downloads,
                                 selectedIds = selection.selectedIds,
@@ -421,4 +438,38 @@ private fun DownloadsError(
         alignment = Alignment.Center,
         text = stringResource(R.string.error_failed_to_load_downloads),
     )
+}
+
+@Composable
+internal fun Modifier.ensureInitialDraw(
+    source: StateFlow<DownloadsUiState>,
+    recomposeScope: RecomposeScope,
+    loading: Boolean,
+): Modifier {
+    val view = LocalView.current
+    val stillLoading = rememberUpdatedState(loading)
+    val initialDraw = remember(source) { CompletableDeferred<Unit>() }
+
+    LifecycleResumeEffect(source, view) {
+        val recovery = lifecycleScope.launch {
+            if (initialDraw.isCompleted) return@launch
+            source.first { it is DownloadsUiState.Data }
+            withTimeoutOrNull(INITIAL_DRAW_TIMEOUT_MILLIS.milliseconds) {
+                initialDraw.await()
+            }
+            if (initialDraw.isCompleted) return@launch
+            if (stillLoading.value) {
+                recomposeScope.invalidate()
+            }
+            view.forceLayout()
+            view.parent?.requestLayout()
+            view.postInvalidateOnAnimation()
+        }
+        onPauseOrDispose { recovery.cancel() }
+    }
+
+    return drawWithContent {
+        drawContent()
+        if (!initialDraw.isCompleted) initialDraw.complete(Unit)
+    }
 }
