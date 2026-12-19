@@ -65,7 +65,6 @@ import org.strigate.ferrot.domain.usecase.cookieset.ResolveCookieSetForUrlUseCas
 import org.strigate.ferrot.domain.usecase.download.DeleteDownloadFilesUseCase
 import org.strigate.ferrot.domain.usecase.download.GetDownloadByIdUseCase
 import org.strigate.ferrot.domain.usecase.download.MetadataRemovalException
-import org.strigate.ferrot.domain.usecase.download.UpdateDownloadCompletedAtUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadErrorMessageUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadStartedAtUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadStatusUseCase
@@ -158,9 +157,6 @@ class DownloadWorkerTest {
     private lateinit var updateDownloadStartedAtUseCase: UpdateDownloadStartedAtUseCase
 
     @Mock
-    private lateinit var updateDownloadCompletedAtUseCase: UpdateDownloadCompletedAtUseCase
-
-    @Mock
     private lateinit var getVideoInfoUseCase: GetVideoInfoUseCase
 
     @Mock
@@ -198,8 +194,6 @@ class DownloadWorkerTest {
             .thenReturn(updateDownloadErrorMessageUseCase)
         `when`(downloadUseCase.updateDownloadStartedAtUseCase)
             .thenReturn(updateDownloadStartedAtUseCase)
-        `when`(downloadUseCase.updateDownloadCompletedAtUseCase)
-            .thenReturn(updateDownloadCompletedAtUseCase)
         `when`(youtubeDlAndroidUseCase.getVideoInfoUseCase)
             .thenReturn(getVideoInfoUseCase)
         `when`(settingsUseCase.getAutomaticDuplicateDownloadDeletionEnabledSettingAsFlowUseCase)

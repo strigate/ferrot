@@ -22,7 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -91,43 +91,26 @@ internal fun DownloadsContent(
             !atBottom && (lazyGridState.firstVisibleItemIndex > 0 || lazyGridState.firstVisibleItemScrollOffset > 0)
         }
     }
-    var previousItemIds by remember { mutableStateOf<List<Long>?>(null) }
+    DownloadsScrollEffect(
+        lazyGridState = lazyGridState,
+        itemIds = itemIds,
+        pendingDeleteIds = pendingDeleteIds,
+        searchQuery = searchQuery,
+    )
     var previousPendingDeleteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     val restoringItemIds = getRestoredItemIds(
         previousPendingDeleteIds = previousPendingDeleteIds,
         currentItemIds = itemIds,
         currentPendingDeleteIds = pendingDeleteIds,
     )
-    val visibleCount = items.size
-
-    LaunchedEffect(itemIds, pendingDeleteIds, searchQuery) {
-        val previousIds = previousItemIds
-        val previousPendingIds = previousPendingDeleteIds
-        previousItemIds = itemIds
+    SideEffect {
         previousPendingDeleteIds = pendingDeleteIds
-        if (previousIds == null || previousIds == itemIds) {
-            return@LaunchedEffect
-        }
-        if (
-            hasNewVisibleItem(
-                previousItemIds = previousIds,
-                currentItemIds = itemIds,
-                previousPendingDeleteIds = previousPendingIds,
-                searchQuery = searchQuery
-            )
-        ) {
-            lazyGridState.scrollToItem(0)
-        } else if (haveItemsReordered(previousIds, itemIds)) {
-            lazyGridState.scrollToItem(
-                index = lazyGridState.firstVisibleItemIndex,
-                scrollOffset = lazyGridState.firstVisibleItemScrollOffset,
-            )
-        }
     }
+
     Box(modifier = Modifier.fillMaxSize()) {
         AnimatedVisibility(
             modifier = Modifier.align(Alignment.Center),
-            visible = visibleCount == 0,
+            visible = items.isEmpty(),
             enter = Transitions.emptyEnter,
             exit = Transitions.emptyExit,
         ) {
@@ -365,22 +348,6 @@ private fun toggleSelection(selectedIds: Set<Long>, itemId: Long): Set<Long> {
     }
 }
 
-internal fun hasNewVisibleItem(
-    previousItemIds: List<Long>,
-    currentItemIds: List<Long>,
-    previousPendingDeleteIds: Set<Long>,
-    searchQuery: String,
-): Boolean {
-    if (searchQuery.isNotBlank()) {
-        return false
-    }
-    if (currentItemIds.isEmpty()) {
-        return false
-    }
-    val previousIdsSet = previousItemIds.toSet()
-    return currentItemIds.any { it !in previousIdsSet && it !in previousPendingDeleteIds }
-}
-
 internal fun getRestoredItemIds(
     previousPendingDeleteIds: Set<Long>,
     currentItemIds: List<Long>,
@@ -392,12 +359,4 @@ internal fun getRestoredItemIds(
     return previousPendingDeleteIds
         .intersect(currentItemIds.toSet())
         .minus(currentPendingDeleteIds)
-}
-
-internal fun haveItemsReordered(previousItemIds: List<Long>, currentItemIds: List<Long>): Boolean {
-    if (previousItemIds == currentItemIds) {
-        return false
-    }
-    val commonIds = previousItemIds.toSet().intersect(currentItemIds.toSet())
-    return previousItemIds.filter { it in commonIds } != currentItemIds.filter { it in commonIds }
 }

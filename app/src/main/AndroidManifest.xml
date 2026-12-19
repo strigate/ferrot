@@ -113,6 +113,7 @@
 
         <activity
             android:name=".app.ShareReceiveActivity"
+            android:theme="@android:style/Theme.NoDisplay"
             android:exported="true"
             android:label="@string/activity_label_download">
             <intent-filter>

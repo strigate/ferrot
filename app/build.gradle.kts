@@ -111,6 +111,7 @@ android {
             keepDebugSymbols += listOf("**/*.so")
         }
     }
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 tasks.withType<KotlinJvmCompile>().configureEach {
@@ -329,6 +330,7 @@ dependencies {
     implementation(libs.firebase.analytics)
     // Test
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.byte.buddy)
     testImplementation(libs.byte.buddy.agent)
