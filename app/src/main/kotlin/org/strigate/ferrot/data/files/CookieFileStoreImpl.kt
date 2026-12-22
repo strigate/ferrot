@@ -1,19 +1,20 @@
-package org.strigate.ferrot.app.integration
+package org.strigate.ferrot.data.files
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.strigate.ferrot.app.di.module.IoDispatcher
 import org.strigate.ferrot.app.provider.CookieSetPathProvider
+import org.strigate.ferrot.domain.files.CookieFileStore
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class CookieFileStore @Inject constructor(
+class CookieFileStoreImpl @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val cookieSetPathProvider: CookieSetPathProvider,
-) {
-    suspend fun writeCookies(cookieSetId: Long, content: String): File {
+) : CookieFileStore {
+    override suspend fun writeCookies(cookieSetId: Long, content: String): File {
         return withContext(ioDispatcher) {
             cookieSetPathProvider.cookieFile(cookieSetId).apply {
                 parentFile?.mkdirs()
@@ -22,7 +23,7 @@ class CookieFileStore @Inject constructor(
         }
     }
 
-    suspend fun copyCookies(cookieSetId: Long, source: File): File {
+    override suspend fun copyCookies(cookieSetId: Long, source: File): File {
         return withContext(ioDispatcher) {
             cookieSetPathProvider.cookieFile(cookieSetId).apply {
                 parentFile?.mkdirs()
@@ -31,7 +32,7 @@ class CookieFileStore @Inject constructor(
         }
     }
 
-    suspend fun copyCookiesToTemp(cookieSetId: Long, name: String): File? {
+    override suspend fun copyCookiesToTemp(cookieSetId: Long, name: String): File? {
         return withContext(ioDispatcher) {
             val source = cookieSetPathProvider.cookieFile(cookieSetId)
             if (!source.exists() || source.length() <= 0L) {
@@ -44,7 +45,7 @@ class CookieFileStore @Inject constructor(
         }
     }
 
-    suspend fun readCookies(cookieSetId: Long): String? {
+    override suspend fun readCookies(cookieSetId: Long): String? {
         return withContext(ioDispatcher) {
             val source = cookieSetPathProvider.cookieFile(cookieSetId)
             if (!source.exists() || source.length() <= 0L) {
@@ -54,19 +55,19 @@ class CookieFileStore @Inject constructor(
         }
     }
 
-    suspend fun deleteCookieSet(cookieSetId: Long) {
+    override suspend fun deleteCookieSet(cookieSetId: Long) {
         withContext(ioDispatcher) {
             cookieSetPathProvider.cookieSetDir(cookieSetId).deleteRecursively()
         }
     }
 
-    suspend fun delete(file: File?) {
+    override suspend fun delete(file: File?) {
         withContext(ioDispatcher) {
             file?.delete()
         }
     }
 
-    suspend fun deleteStaleTempCookies() {
+    override suspend fun deleteStaleTempCookies() {
         withContext(ioDispatcher) {
             val cutoffMillis = System.currentTimeMillis() - STALE_TEMP_COOKIE_MAX_AGE_MILLIS
             listOf(

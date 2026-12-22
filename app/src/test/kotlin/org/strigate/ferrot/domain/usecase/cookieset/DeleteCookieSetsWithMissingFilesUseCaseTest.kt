@@ -8,8 +8,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.strigate.ferrot.app.integration.CookieFileStore
 import org.strigate.ferrot.app.provider.CookieSetPathProvider
+import org.strigate.ferrot.data.files.CookieFileStoreImpl
 import org.strigate.ferrot.domain.model.CookieSet
 import org.strigate.ferrot.domain.model.CookieSetDomain
 import org.strigate.ferrot.domain.model.CookieSetSource
@@ -24,7 +24,7 @@ class DeleteCookieSetsWithMissingFilesUseCaseTest {
     fun invoke_deletesCookieSetsWhoseCookieFileIsMissingOrEmpty() = runTest {
         val rootDir = Files.createTempDirectory("cookie-cleanup").toFile()
         val pathProvider = TempCookieSetPathProvider(rootDir)
-        val cookieFileStore = CookieFileStore(UnconfinedTestDispatcher(), pathProvider)
+        val cookieFileStore = CookieFileStoreImpl(UnconfinedTestDispatcher(), pathProvider)
         val cookieSetRepository = SavingCookieSetRepository()
         val useCase = DeleteCookieSetsWithMissingFilesUseCase(
             cookieSetRepository = cookieSetRepository,
