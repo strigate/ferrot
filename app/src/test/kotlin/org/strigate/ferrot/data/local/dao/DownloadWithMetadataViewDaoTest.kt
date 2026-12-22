@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.strigate.ferrot.app.Database
+import org.strigate.ferrot.data.local.Database
 import org.strigate.ferrot.data.local.entity.DownloadEntity
 import org.strigate.ferrot.data.local.entity.DownloadStatus
 import org.strigate.ferrot.data.repository.DownloadRepositoryImpl

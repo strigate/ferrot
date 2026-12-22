@@ -1,4 +1,4 @@
-package org.strigate.ferrot.app
+package org.strigate.ferrot.data.local
 
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.RoomDatabase
