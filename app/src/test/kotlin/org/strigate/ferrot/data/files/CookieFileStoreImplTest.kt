@@ -1,4 +1,4 @@
-package org.strigate.ferrot.app.integration
+package org.strigate.ferrot.data.files
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -11,12 +11,12 @@ import java.io.File
 import java.nio.file.Files
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class CookieFileStoreTest {
+class CookieFileStoreImplTest {
     @Test
     fun deleteStaleTempCookies_deletesOnlyOldTempFiles() = runTest {
         val rootDir = Files.createTempDirectory("cookie-file-store").toFile()
         val pathProvider = TempCookieSetPathProvider(rootDir)
-        val cookieFileStore = CookieFileStore(UnconfinedTestDispatcher(), pathProvider)
+        val cookieFileStore = CookieFileStoreImpl(UnconfinedTestDispatcher(), pathProvider)
 
         try {
             val staleFile = pathProvider.tempCookieFile(1L, "stale.txt").apply {

@@ -17,9 +17,10 @@ import org.junit.Test
 import org.mockito.Mock
 import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
-import org.strigate.ferrot.app.integration.CookieFileStore
 import org.strigate.ferrot.app.provider.CookieSetPathProvider
 import org.strigate.ferrot.cookies.CookieSetDomainParser
+import org.strigate.ferrot.data.files.CookieFileStoreImpl
+import org.strigate.ferrot.domain.files.CookieFileStore
 import org.strigate.ferrot.domain.model.CookieSet
 import org.strigate.ferrot.domain.model.CookieSetDomain
 import org.strigate.ferrot.domain.model.CookieSetWithDomains
@@ -52,7 +53,7 @@ class CreateCookieSetFromFileUseCaseTest {
         val cacheDir = File(rootDir, "cache").apply { mkdirs() }
         val repository = SavingCookieSetRepository()
         val pathProvider = TempCookieSetPathProvider(rootDir)
-        val cookieFileStore = CookieFileStore(UnconfinedTestDispatcher(), pathProvider)
+        val cookieFileStore = CookieFileStoreImpl(UnconfinedTestDispatcher(), pathProvider)
 
         `when`(appContext.cacheDir)
             .thenReturn(cacheDir)
@@ -90,7 +91,7 @@ class CreateCookieSetFromFileUseCaseTest {
         val cacheDir = File(rootDir, "cache").apply { mkdirs() }
         val repository = SavingCookieSetRepository()
         val pathProvider = TempCookieSetPathProvider(rootDir)
-        val cookieFileStore = CookieFileStore(UnconfinedTestDispatcher(), pathProvider)
+        val cookieFileStore = CookieFileStoreImpl(UnconfinedTestDispatcher(), pathProvider)
 
         `when`(appContext.cacheDir)
             .thenReturn(cacheDir)
