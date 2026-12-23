@@ -199,6 +199,12 @@ class MainViewModelTest {
 
         verify(startDownloadCombinedUseCase)
             .invoke(12L)
+        assertEquals(12L, viewModel.sharedDownloadId.value)
+
+        viewModel.consumeSharedDownload(11L)
+        assertEquals(12L, viewModel.sharedDownloadId.value)
+        viewModel.consumeSharedDownload(12L)
+        assertNull(viewModel.sharedDownloadId.value)
     }
 
     @Test
@@ -216,6 +222,7 @@ class MainViewModelTest {
 
         assertEquals("https://example.com/video", savedDownloads.single().url)
         verifyNoInteractions(startDownloadCombinedUseCase)
+        assertNull(viewModel.sharedDownloadId.value)
     }
 
     @Test
@@ -228,15 +235,15 @@ class MainViewModelTest {
         assertNull(viewModel.navigateRoute.value)
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun <T> anyObject(): T = Mockito.any<T>() ?: null as T
-
     @After
     fun tearDown() {
         logMock?.close()
         logMock = null
         autoCloseable.close()
     }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> anyObject(): T = Mockito.any<T>() ?: null as T
 
     private fun createViewModel(): MainViewModel {
         val saveDownloadUseCase = SaveDownloadUseCase(downloadRepository)

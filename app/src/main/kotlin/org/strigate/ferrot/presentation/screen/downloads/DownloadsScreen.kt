@@ -68,7 +68,6 @@ import org.strigate.ferrot.presentation.viewmodel.DownloadsViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val SEARCH_FOCUS_DELAY_MILLIS = 357L
-private const val RETRY_FAILED_SCROLL_DELAY_MILLIS = 357L
 private const val INITIAL_DRAW_TIMEOUT_MILLIS = 357L
 
 @Composable
@@ -76,6 +75,8 @@ fun DownloadsScreen(
     navController: NavController,
     modifier: Modifier = Modifier,
     viewModel: DownloadsViewModel = hiltViewModel(),
+    sharedDownloadId: Long? = null,
+    onSharedDownloadShown: (Long) -> Unit = {},
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -118,6 +119,8 @@ fun DownloadsScreen(
 
     DownloadsScreenContent(
         uiState = uiState,
+        sharedDownloadId = sharedDownloadId,
+        onSharedDownloadShown = onSharedDownloadShown,
         inputSearchQuery = inputSearchQuery,
         isArchived = isArchived,
         onUpdateSearchQuery = viewModel::updateSearchQuery,
@@ -170,6 +173,8 @@ internal fun DownloadsScreenContent(
     modifier: Modifier = Modifier,
     initialDrawModifier: Modifier = Modifier,
     lazyGridState: LazyGridState = rememberLazyGridState(),
+    sharedDownloadId: Long? = null,
+    onSharedDownloadShown: (Long) -> Unit = {},
 ) {
     val view = LocalView.current
     val dimens = LocalDimens.current
@@ -200,6 +205,14 @@ internal fun DownloadsScreenContent(
         }
     }
 
+    LaunchedEffect(sharedDownloadId) {
+        if (sharedDownloadId != null) {
+            searchActive = false
+            onUpdateSearchQuery("")
+            keyboardController?.hide()
+        }
+    }
+
     val downloads = downloadsData?.downloads.orEmpty()
     val allIds = downloads.map(DownloadItemUiData::id).toSet()
     val hasDownloads = allIds.isNotEmpty()
@@ -211,9 +224,7 @@ internal fun DownloadsScreenContent(
     val pendingDeleteIds = downloadsData?.pendingDeleteIds.orEmpty()
     val retryFailedDownloadIds = downloadsData?.retryFailedDownloadIds.orEmpty()
     val hasFailedDownloads = retryFailedDownloadIds.isNotEmpty()
-    val hasActiveDownloads = remember(downloads) {
-        downloads.any { it.status.isActive }
-    }
+    val hasVisibleActiveDownloads = downloads.any { it.status.isActive }
     val selectedBytes = remember(downloads, selection.selectedIds) {
         downloads
             .asSequence()
@@ -239,11 +250,10 @@ internal fun DownloadsScreenContent(
             lazyGridState.animateScrollToItem(0)
         }
     }
-    val onRetryFailedAndScrollToTop: () -> Unit = {
+    val onRetryFailed: () -> Unit = {
         onRetryFailedDownloads()
-        coroutineScope.launch {
-            delay(RETRY_FAILED_SCROLL_DELAY_MILLIS.milliseconds)
-            lazyGridState.animateScrollToItem(0)
+        if (downloadsData?.hasActiveDownloads == false) {
+            lazyGridState.requestScrollToItem(0)
         }
     }
 
@@ -292,7 +302,7 @@ internal fun DownloadsScreenContent(
                 DownloadsDefaultTopBar(
                     hasDownloads = hasDownloads,
                     hasFailedDownloads = hasFailedDownloads,
-                    hasActiveDownloads = hasActiveDownloads,
+                    hasActiveDownloads = hasVisibleActiveDownloads,
                     searchActive = searchActive,
                     searchQuery = inputSearchQuery,
                     isArchived = isArchived,
@@ -305,7 +315,7 @@ internal fun DownloadsScreenContent(
                     onNavigateToSettings = onNavigateToSettings,
                     onSelectAll = { selection.selectedIds = allIds },
                     onScrollToTop = onScrollToTop,
-                    onRetryFailedAndScrollToTop = onRetryFailedAndScrollToTop,
+                    onRetryFailed = onRetryFailed,
                     onStopAllDownloads = onStopAllDownloads,
                     onToggleGridLayout = onToggleGridLayout,
                 )
@@ -346,6 +356,10 @@ internal fun DownloadsScreenContent(
                         Box(modifier = initialDrawModifier.fillMaxSize()) {
                             DownloadsContent(
                                 items = downloads,
+                                sharedDownloadId = sharedDownloadId.takeIf {
+                                    searchQuery.isBlank() && inputSearchQuery.isBlank()
+                                },
+                                onSharedDownloadShown = onSharedDownloadShown,
                                 selectedIds = selection.selectedIds,
                                 dismissingIds = selection.dismissingIds,
                                 archivingIds = selection.archivingIds,

@@ -145,6 +145,9 @@ class DownloadsViewModel @Inject constructor(
                     availableUpdate = availableUpdateUiData,
                     pendingDeleteIds = pendingDeleteIds,
                     retryFailedDownloadIds = retryFailedDownloadIds,
+                    hasActiveDownloads = downloadsWithMetadata.any {
+                        !it.pendingDelete && it.status.toUiData().isActive
+                    },
                     gridLayoutEnabled = gridLayoutEnabled,
                     leftSwipeAction = leftSwipeAction,
                     rightSwipeAction = rightSwipeAction,

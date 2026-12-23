@@ -70,7 +70,7 @@ internal fun DownloadsDefaultTopBar(
     onNavigateToSettings: () -> Unit,
     onSelectAll: () -> Unit,
     onScrollToTop: () -> Unit,
-    onRetryFailedAndScrollToTop: () -> Unit,
+    onRetryFailed: () -> Unit,
     onStopAllDownloads: () -> Unit,
     onToggleGridLayout: () -> Unit,
 ) {
@@ -229,7 +229,7 @@ internal fun DownloadsDefaultTopBar(
                             },
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                onRetryFailedAndScrollToTop()
+                                onRetryFailed()
                                 menuExpanded = false
                             },
                         )

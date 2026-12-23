@@ -204,6 +204,44 @@ class DownloadsViewModelTest {
     }
 
     @Test
+    fun uiState_keepsActiveDownloadsFlagWhileSearchHidesThem() = runTest(testDispatcher) {
+        val downloads = MutableStateFlow(
+            listOf(
+                createDownload(id = 1L, title = "Failed", status = DownloadStatus.FAILED),
+                createDownload(id = 2L, title = "Active", status = DownloadStatus.DOWNLOADING),
+            ),
+        )
+        val viewModel = createViewModel(
+            downloadsFlow = downloads,
+            updateFlow = MutableStateFlow(null),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect() }
+        waitForUiState(viewModel) { it is DownloadsUiState.Data }
+        viewModel.updateSearchQuery("Failed")
+        waitForUiState(viewModel) {
+            (it as? DownloadsUiState.Data)?.data?.downloads?.map { download -> download.id } == listOf(1L)
+        }
+
+        for (status in listOf(
+            DownloadStatus.QUEUED,
+            DownloadStatus.WAITING_FOR_NETWORK,
+            DownloadStatus.WAITING_FOR_WIFI,
+            DownloadStatus.METADATA,
+            DownloadStatus.DOWNLOADING,
+        )) {
+            downloads.value =
+                listOf(downloads.value.first(), downloads.value.last().copy(status = status))
+            runCurrent()
+            assertTrue((viewModel.uiState.value as DownloadsUiState.Data).data.hasActiveDownloads)
+        }
+
+        downloads.value = listOf(downloads.value.first())
+        runCurrent()
+        assertFalse((viewModel.uiState.value as DownloadsUiState.Data).data.hasActiveDownloads)
+        collector.cancel()
+    }
+
+    @Test
     fun toggleGridLayoutEnabled_togglesLayoutForCurrentPage() = runTest(testDispatcher) {
         val viewModel = createViewModel(
             downloadsFlow = MutableStateFlow(emptyList()),

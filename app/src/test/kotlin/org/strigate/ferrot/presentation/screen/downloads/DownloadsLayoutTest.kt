@@ -46,8 +46,12 @@ import java.time.Duration
 @Config(sdk = [35], application = Application::class)
 class DownloadsLayoutTest {
     private var items by mutableStateOf(emptyList<DownloadItemUiData>())
+
     private var pendingDeleteIds by mutableStateOf(emptySet<Long>())
+
     private var measureGrid by mutableStateOf(true)
+
+    private var sharedDownloadId by mutableStateOf<Long?>(null)
 
     @Before
     fun setUp() {
@@ -79,6 +83,7 @@ class DownloadsLayoutTest {
         measureGrid = false
         showDownloads(grid).use {
             items = listOf(download(31L)) + items
+            sharedDownloadId = 31L
             advanceFrames(3)
             pendingDeleteIds = setOf(99L)
             advanceFrames(3)
@@ -104,10 +109,11 @@ class DownloadsLayoutTest {
             pendingDeleteIds = emptySet()
             controller.restart().start().resume().visible()
             advanceFrames(30)
-            assertEquals(firstKey, grid.layoutInfo.visibleItemsInfo.first().key)
+            assertEquals(6, grid.firstVisibleItemIndex)
 
             controller.pause().stop()
             items = listOf(download(32L)) + items
+            sharedDownloadId = 32L
             controller.restart().start().resume().visible()
             advanceFrames(30)
             assertEquals(32L, grid.layoutInfo.visibleItemsInfo.first().key)
@@ -121,6 +127,7 @@ class DownloadsLayoutTest {
             repeat(50) { index ->
                 controller.pause().stop()
                 items = listOf(download(index.toLong())) + items
+                sharedDownloadId = index.toLong()
                 controller.restart().start().resume().visible()
                 advanceFrames(index % 5)
                 if (index % 5 == 4) {
@@ -129,6 +136,70 @@ class DownloadsLayoutTest {
                     assertEquals(items.first().id, grid.layoutInfo.visibleItemsInfo.first().key)
                 }
             }
+        }
+    }
+
+    @Test
+    fun statusReorderingPreservesIndexAndOffset() {
+        for (status in listOf(
+            DownloadStatusUiData.FAILED,
+            DownloadStatusUiData.COMPLETED,
+            DownloadStatusUiData.STOPPED,
+            DownloadStatusUiData.QUEUED,
+        )) {
+            val grid = LazyGridState(firstVisibleItemIndex = 6, firstVisibleItemScrollOffset = 19)
+            items = (1L..30L).map(::download)
+            showDownloads(grid).use {
+                val index = grid.firstVisibleItemIndex
+                val offset = grid.firstVisibleItemScrollOffset
+                val movingItem = items[index].copy(status = status)
+                items = items.filterNot { it.id == movingItem.id } + movingItem
+                advanceFrames(30)
+
+                assertEquals("Index changed for $status", index, grid.firstVisibleItemIndex)
+                assertEquals(
+                    "Offset changed for $status",
+                    offset,
+                    grid.firstVisibleItemScrollOffset,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun insertingExistingDownloadDoesNotScrollToTop() {
+        val grid = LazyGridState(firstVisibleItemIndex = 6, firstVisibleItemScrollOffset = 19)
+        items = (1L..30L).map(::download)
+        showDownloads(grid).use {
+            val offset = grid.firstVisibleItemScrollOffset
+            items = listOf(download(31L)) + items
+            advanceFrames(30)
+
+            assertEquals(6, grid.firstVisibleItemIndex)
+            assertEquals(offset, grid.firstVisibleItemScrollOffset)
+        }
+    }
+
+    @Test
+    fun sharedDownloadWaitsForItsItemThenScrollsOnlyOnce() {
+        val grid = LazyGridState(firstVisibleItemIndex = 6)
+        items = (1L..30L).map(::download)
+        showDownloads(grid).use {
+            sharedDownloadId = 31L
+            advanceFrames(3)
+            assertEquals(6, grid.firstVisibleItemIndex)
+
+            items = listOf(download(31L)) + items
+            advanceFrames(30)
+            assertEquals(0, grid.firstVisibleItemIndex)
+            assertEquals(null, sharedDownloadId)
+
+            grid.requestScrollToItem(6, 19)
+            advanceFrames(3)
+            items = items.drop(1) + items.first().copy(status = DownloadStatusUiData.FAILED)
+            advanceFrames(30)
+            assertEquals(6, grid.firstVisibleItemIndex)
+            assertEquals(19, grid.firstVisibleItemScrollOffset)
         }
     }
 
@@ -207,6 +278,7 @@ class DownloadsLayoutTest {
                     availableUpdate = null,
                     pendingDeleteIds = emptySet(),
                     retryFailedDownloadIds = emptySet(),
+                    hasActiveDownloads = false,
                     gridLayoutEnabled = false,
                     leftSwipeAction = DownloadSwipeActionUiData.NONE,
                     rightSwipeAction = DownloadSwipeActionUiData.NONE,
@@ -233,6 +305,8 @@ class DownloadsLayoutTest {
                             content = {
                                 DownloadsContent(
                                     items = items,
+                                    sharedDownloadId = sharedDownloadId,
+                                    onSharedDownloadShown = { sharedDownloadId = null },
                                     selectedIds = emptySet(),
                                     dismissingIds = emptySet(),
                                     archivingIds = emptySet(),
