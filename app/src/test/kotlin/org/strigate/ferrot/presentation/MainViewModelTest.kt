@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -187,15 +186,18 @@ class MainViewModelTest {
         }.`when`(downloadRepository)
             .save(anyObject())
 
-        viewModel.startDownload("https://example.com/video")
+        viewModel.startDownload(url = "https://example.com/video", uid = "share-12")
         advanceUntilIdle()
 
         val savedDownload = savedDownloads.single()
         assertEquals("https://example.com/video", savedDownload.url)
         assertEquals(DownloadStatus.QUEUED, savedDownload.status)
         assertFalse(savedDownload.seen)
-        assertNotNull(savedDownload.uid)
-        assertFalse(savedDownload.uid.isBlank())
+        assertEquals("share-12", savedDownload.uid)
+        assertEquals(
+            NavigationEvent.Route(Screen.Downloads.route, Screen.Downloads.route),
+            viewModel.navigateRoute.value,
+        )
 
         verify(startDownloadCombinedUseCase)
             .invoke(12L)
@@ -208,7 +210,7 @@ class MainViewModelTest {
     }
 
     @Test
-    fun startDownload_doesNotStartIt_whenSaveFails() = runTest(testDispatcher) {
+    fun startDownload_ignoresDuplicateShare() = runTest(testDispatcher) {
         val viewModel = createViewModel()
         val savedDownloads = mutableListOf<Download>()
         doAnswer { invocation ->
@@ -217,11 +219,12 @@ class MainViewModelTest {
         }.`when`(downloadRepository)
             .save(anyObject())
 
-        viewModel.startDownload("https://example.com/video")
+        viewModel.startDownload(url = "https://example.com/video", uid = "share-12")
         advanceUntilIdle()
 
         assertEquals("https://example.com/video", savedDownloads.single().url)
         verifyNoInteractions(startDownloadCombinedUseCase)
+        assertNull(viewModel.navigateRoute.value)
         assertNull(viewModel.sharedDownloadId.value)
     }
 

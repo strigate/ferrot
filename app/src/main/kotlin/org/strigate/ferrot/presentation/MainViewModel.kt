@@ -13,7 +13,6 @@ import org.strigate.ferrot.domain.model.Download
 import org.strigate.ferrot.domain.model.DownloadStatus
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
-import org.strigate.ferrot.util.UidUtil
 import javax.inject.Inject
 
 @HiltViewModel
@@ -58,23 +57,27 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun startDownload(url: String) {
+    fun startDownload(url: String, uid: String) {
         viewModelScope.launch {
             val downloadId = downloadUseCase.saveDownloadUseCase(
                 Download(
                     url = url,
-                    uid = UidUtil.generateUid(),
+                    uid = uid,
                     status = DownloadStatus.QUEUED,
                     seen = false,
                 ),
             )
-            if (downloadId != -1L) {
-                Log.d(LOG_TAG, "Saved download: downloadId=$downloadId")
-                startDownloadCombinedUseCase(downloadId)
-                _sharedDownloadId.value = downloadId
-            } else {
-                Log.e(LOG_TAG, "Could not save download")
+            if (downloadId == -1L) {
+                Log.w(LOG_TAG, "Ignoring duplicate shared download")
+                return@launch
             }
+            Log.d(LOG_TAG, "Saved download: downloadId=$downloadId")
+            navigateTo(
+                route = Screen.Downloads.route,
+                popUpToRoute = Screen.Downloads.route,
+            )
+            startDownloadCombinedUseCase(downloadId)
+            _sharedDownloadId.value = downloadId
         }
     }
 

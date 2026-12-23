@@ -71,7 +71,7 @@ class Migration10To11Test {
         name = file.absolutePath,
     )
         .setDriver(AndroidSQLiteDriver())
-        .addMigrations(MIGRATION_10_11)
+        .addMigrations(MIGRATION_10_11, MIGRATION_11_12)
         .build()
 
     private suspend fun assertPreservedData(database: Database) {

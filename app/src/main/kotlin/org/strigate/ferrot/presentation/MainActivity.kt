@@ -41,6 +41,7 @@ import org.strigate.ferrot.helper.InstallHelper
 import org.strigate.ferrot.presentation.local.LocalIoDispatcher
 import org.strigate.ferrot.presentation.theme.Dimens
 import org.strigate.ferrot.presentation.theme.LocalDimens
+import org.strigate.ferrot.util.UidUtil
 import org.strigate.ferrot.util.isAtLeastTiramisu
 import org.strigate.refinery.theme.RefineryTheme
 import javax.inject.Inject
@@ -80,18 +81,11 @@ class MainActivity : ComponentActivity() {
                 val sharedUrl = intent.getStringExtra(EXTRA_SHARED_URL)
                     ?.let(ShareIntentParser::normalizeHttpUrl)
 
-                if (sharedUrl == null || sharedUrlUid.isNullOrBlank()) {
+                if (sharedUrl == null || sharedUrlUid == null || !UidUtil.isValid(sharedUrlUid)) {
                     toast(R.string.toast_share_no_url, true)
                     return
                 }
-                if (!markShareHandled(sharedUrlUid)) {
-                    return
-                }
-                viewModel.startDownload(sharedUrl)
-                viewModel.navigateTo(
-                    route = Screen.Downloads.route,
-                    popUpToRoute = Screen.Downloads.route,
-                )
+                viewModel.startDownload(url = sharedUrl, uid = sharedUrlUid)
                 return
             }
 
@@ -210,21 +204,5 @@ class MainActivity : ComponentActivity() {
         if (!granted) {
             notificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-    }
-
-    private fun markShareHandled(uid: String): Boolean {
-        if (handledShareUids.contains(uid)) {
-            return false
-        }
-        if (handledShareUids.size >= MAX_HANDLED_SHARE_UIDS) {
-            handledShareUids.iterator().next().let(handledShareUids::remove)
-        }
-        handledShareUids.add(uid)
-        return true
-    }
-
-    companion object {
-        private const val MAX_HANDLED_SHARE_UIDS = 64
-        private val handledShareUids = LinkedHashSet<String>()
     }
 }

@@ -10,7 +10,7 @@ import org.strigate.ferrot.data.local.entity.DownloadStatus
 
 @Dao
 interface DownloadDao {
-    @Insert(onConflict = OnConflictStrategy.NONE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(downloadEntity: DownloadEntity): Long
 
     @Query("SELECT * FROM download ORDER BY enqueuedAtMillis DESC")
