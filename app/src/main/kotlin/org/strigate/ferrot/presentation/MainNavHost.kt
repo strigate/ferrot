@@ -22,6 +22,8 @@ import org.strigate.ferrot.presentation.screen.getcookies.GetCookiesScreen
 @Composable
 fun MainNavHost(
     navController: NavHostController,
+    sharedDownloadId: Long?,
+    onSharedDownloadShown: (Long) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -50,6 +52,8 @@ fun MainNavHost(
         ) {
             DownloadsScreen(
                 navController = navController,
+                sharedDownloadId = sharedDownloadId,
+                onSharedDownloadShown = onSharedDownloadShown,
             )
         }
         composable(

@@ -74,6 +74,8 @@ internal fun DownloadsContent(
     onBulkArchiveAnimationFinished: (Long) -> Unit,
     onToggleSeen: (Long) -> Unit,
     onMarkPendingDelete: (Set<Long>) -> Unit,
+    sharedDownloadId: Long? = null,
+    onSharedDownloadShown: (Long) -> Unit = {},
 ) {
     val dimens = LocalDimens.current
 
@@ -94,8 +96,8 @@ internal fun DownloadsContent(
     DownloadsScrollEffect(
         lazyGridState = lazyGridState,
         itemIds = itemIds,
-        pendingDeleteIds = pendingDeleteIds,
-        searchQuery = searchQuery,
+        sharedDownloadId = sharedDownloadId,
+        onSharedDownloadShown = onSharedDownloadShown,
     )
     var previousPendingDeleteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     val restoringItemIds = getRestoredItemIds(

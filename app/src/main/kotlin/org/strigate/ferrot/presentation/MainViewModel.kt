@@ -24,6 +24,9 @@ class MainViewModel @Inject constructor(
     private val _navigateRoute = MutableStateFlow<NavigationEvent?>(null)
     val navigateRoute: StateFlow<NavigationEvent?> = _navigateRoute.asStateFlow()
 
+    private val _sharedDownloadId = MutableStateFlow<Long?>(null)
+    val sharedDownloadId = _sharedDownloadId.asStateFlow()
+
     fun navigateTo(route: String, popUpToRoute: String? = null) {
         _navigateRoute.value = NavigationEvent.Route(
             popUpToRoute = popUpToRoute,
@@ -68,10 +71,15 @@ class MainViewModel @Inject constructor(
             if (downloadId != -1L) {
                 Log.d(LOG_TAG, "Saved download: downloadId=$downloadId")
                 startDownloadCombinedUseCase(downloadId)
+                _sharedDownloadId.value = downloadId
             } else {
                 Log.e(LOG_TAG, "Could not save download")
             }
         }
+    }
+
+    fun consumeSharedDownload(downloadId: Long) {
+        _sharedDownloadId.compareAndSet(downloadId, null)
     }
 
     fun resetNavigate() {

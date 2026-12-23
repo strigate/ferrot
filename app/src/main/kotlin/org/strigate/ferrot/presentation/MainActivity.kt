@@ -189,8 +189,11 @@ class MainActivity : ComponentActivity() {
                             permissionsRequested = true
                         }
                     }
+                    val sharedDownloadId by viewModel.sharedDownloadId.collectAsStateWithLifecycle()
                     MainNavHost(
                         navController = navController,
+                        sharedDownloadId = sharedDownloadId,
+                        onSharedDownloadShown = viewModel::consumeSharedDownload,
                     )
                 }
             }
