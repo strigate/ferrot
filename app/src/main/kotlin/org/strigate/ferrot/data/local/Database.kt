@@ -19,6 +19,7 @@ import org.strigate.ferrot.data.local.entity.DownloadMetadataEntity
 import org.strigate.ferrot.data.local.entity.DownloadProgressEntity
 import org.strigate.ferrot.data.local.entity.DownloadVideoEntity
 import org.strigate.ferrot.data.local.migration.MIGRATION_10_11
+import org.strigate.ferrot.data.local.migration.MIGRATION_11_12
 import org.strigate.ferrot.data.local.migration.MIGRATION_1_2
 import org.strigate.ferrot.data.local.migration.MIGRATION_2_3
 import org.strigate.ferrot.data.local.migration.MIGRATION_3_4
@@ -46,7 +47,7 @@ import org.strigate.ferrot.data.local.view.DownloadWithMetadataView
         DownloadWithMetadataView::class,
     ],
     exportSchema = false,
-    version = 11,
+    version = 12,
 )
 @ColumnTypeConverters(
     DownloadStatusTypeConverter::class,
@@ -74,5 +75,6 @@ internal fun <T : RoomDatabase> RoomDatabase.Builder<T>.applyMigrations(): RoomD
         MIGRATION_8_9,
         MIGRATION_9_10,
         MIGRATION_10_11,
+        MIGRATION_11_12,
     )
 }

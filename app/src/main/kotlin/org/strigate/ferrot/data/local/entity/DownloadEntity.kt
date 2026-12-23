@@ -11,7 +11,7 @@ import androidx.room3.PrimaryKey
         Index("archived"),
         Index("status"),
         Index("enqueuedAtMillis"),
-        Index("uid"),
+        Index(value = ["uid"], unique = true),
     ],
 )
 data class DownloadEntity(
