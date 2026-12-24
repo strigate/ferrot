@@ -15,6 +15,10 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -45,9 +49,15 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class DownloadsLayoutTest {
+    private var composeRoot: ViewRootForTest? = null
+
     private var items by mutableStateOf(emptyList<DownloadItemUiData>())
 
     private var pendingDeleteIds by mutableStateOf(emptySet<Long>())
+
+    private var dismissingIds by mutableStateOf(emptySet<Long>())
+
+    private var archivingIds by mutableStateOf(emptySet<Long>())
 
     private var measureGrid by mutableStateOf(true)
 
@@ -163,6 +173,82 @@ class DownloadsLayoutTest {
                     grid.firstVisibleItemScrollOffset,
                 )
             }
+        }
+    }
+
+    @Test
+    fun deletingFirstItemKeepsNextItemVisible() {
+        assertRemovingFirstItemKeepsNextItemVisible(archive = false)
+    }
+
+    @Test
+    fun archivingFirstItemKeepsNextItemVisible() {
+        assertRemovingFirstItemKeepsNextItemVisible(archive = true)
+    }
+
+    @Test
+    fun removingFirstItemAnimatesRemainingItemsIntoPlace() {
+        val grid = LazyGridState()
+        items = (1L..30L).map(::download)
+        showDownloads(grid).use {
+            val initialTop = itemTitleTop(2L)
+            items = items.drop(1)
+            advanceFrames(3)
+            val animatingTop = itemTitleTop(2L)
+            advanceFrames(60)
+            val finalTop = itemTitleTop(2L)
+
+            assertTrue("The next item did not move up", initialTop > finalTop)
+            assertTrue("The next item snapped to its final position", animatingTop > finalTop)
+            assertTrue("The next item did not start moving", animatingTop < initialTop)
+        }
+    }
+
+    @Test
+    fun removalAboveViewportDoesNotInterruptPlacementAnimation() {
+        val grid = LazyGridState(firstVisibleItemIndex = 1)
+        items = (1L..30L).map(::download)
+        showDownloads(grid).use {
+            val initialTop = itemTitleTop(3L)
+            items = listOf(download(2L), download(4L), download(3L)) + items.drop(4)
+            advanceFrames(3)
+            val animatingTop = itemTitleTop(3L)
+            advanceFrames(60)
+            val finalTop = itemTitleTop(3L)
+
+            assertEquals(2L, grid.layoutInfo.visibleItemsInfo.first().key)
+            assertTrue("The item did not move down", finalTop > initialTop)
+            assertTrue("The item snapped to its final position", animatingTop < finalTop)
+            assertTrue("The item did not start moving", animatingTop > initialTop)
+        }
+    }
+
+    @Test
+    fun removingItemsAboveViewportPreservesVisibleItemAndOffset() {
+        val grid = LazyGridState(firstVisibleItemIndex = 6, firstVisibleItemScrollOffset = 19)
+        items = (1L..30L).map(::download)
+        showDownloads(grid).use {
+            val offset = grid.firstVisibleItemScrollOffset
+            items = items.filterNot { it.id in setOf(1L, 3L, 5L) }
+            advanceFrames(30)
+
+            assertEquals(3, grid.firstVisibleItemIndex)
+            assertEquals(7L, grid.layoutInfo.visibleItemsInfo.first().key)
+            assertEquals(offset, grid.firstVisibleItemScrollOffset)
+        }
+    }
+
+    @Test
+    fun removingFirstItemBeforeCollapseKeepsNextItemVisible() {
+        val grid = LazyGridState()
+        items = (1L..30L).map(::download)
+        showDownloads(grid).use {
+            items = items.drop(1)
+            advanceFrames(30)
+
+            assertEquals(29, grid.layoutInfo.totalItemsCount)
+            assertEquals(0, grid.firstVisibleItemIndex)
+            assertEquals(2L, grid.layoutInfo.visibleItemsInfo.first().key)
         }
     }
 
@@ -301,6 +387,7 @@ class DownloadsLayoutTest {
                         LocalDimens provides Dimens(),
                         LocalIoDispatcher provides Dispatchers.IO,
                     ) {
+                        composeRoot = LocalView.current as ViewRootForTest
                         Layout(
                             content = {
                                 DownloadsContent(
@@ -308,8 +395,8 @@ class DownloadsLayoutTest {
                                     sharedDownloadId = sharedDownloadId,
                                     onSharedDownloadShown = { sharedDownloadId = null },
                                     selectedIds = emptySet(),
-                                    dismissingIds = emptySet(),
-                                    archivingIds = emptySet(),
+                                    dismissingIds = dismissingIds,
+                                    archivingIds = archivingIds,
                                     pendingDeleteIds = pendingDeleteIds,
                                     archived = false,
                                     leftSwipeAction = DownloadSwipeActionUiData.NONE,
@@ -343,13 +430,48 @@ class DownloadsLayoutTest {
             advanceFrames(18)
         }
 
+    private fun assertRemovingFirstItemKeepsNextItemVisible(archive: Boolean) {
+        val grid = LazyGridState()
+        items = (1L..30L).map(::download)
+        showDownloads(grid).use {
+            if (archive) {
+                archivingIds = setOf(1L)
+            } else {
+                dismissingIds = setOf(1L)
+            }
+            advanceFrames(60)
+
+            grid.requestScrollToItem(1)
+            advanceFrames(3)
+
+            assertEquals(1, grid.firstVisibleItemIndex)
+            assertEquals(2L, grid.layoutInfo.visibleItemsInfo.first().key)
+
+            items = items.drop(1)
+            advanceFrames(30)
+
+            assertEquals(0, grid.firstVisibleItemIndex)
+            assertEquals(2L, grid.layoutInfo.visibleItemsInfo.first().key)
+        }
+    }
+
     private fun advanceFrames(count: Int) {
         val main = shadowOf(Looper.getMainLooper())
         repeat(count) {
             ShadowSystemClock.advanceBy(Duration.ofMillis(17))
             main.idle()
+            composeRoot?.takeIf { it.view.isAttachedToWindow }?.measureAndLayoutForTest()
         }
     }
+
+    private fun itemTitleTop(id: Long): Float = requireNotNull(composeRoot)
+        .semanticsOwner
+        .getAllSemanticsNodes(mergingEnabled = false)
+        .first { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Video $id" } == true
+        }
+        .boundsInRoot
+        .top
 
     private fun download(id: Long) = DownloadItemUiData(
         id = id,

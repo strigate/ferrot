@@ -16,8 +16,12 @@ internal fun DownloadsScrollEffect(
     val previousItems = remember(lazyGridState) { PreviousDownloadItems() }
 
     SideEffect {
-        if (previousItems.ids != null && previousItems.ids != itemIds) {
-            // Keep the viewport at its position instead of following a reordered item's key.
+        val previousIds = previousItems.ids
+        if (
+            previousIds != null
+            && previousIds != itemIds
+            && itemIds.toSet().containsAll(previousIds)
+        ) {
             lazyGridState.requestScrollToItem(
                 index = lazyGridState.firstVisibleItemIndex,
                 scrollOffset = lazyGridState.firstVisibleItemScrollOffset,
