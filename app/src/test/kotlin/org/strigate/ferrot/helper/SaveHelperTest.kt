@@ -9,7 +9,9 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,6 +108,34 @@ class SaveHelperTest {
         assertFalse(SaveHelper.saveToDownloads(context, source.absolutePath))
 
         assertEquals(listOf("query", "insert"), provider.calls)
+    }
+
+    @Test
+    fun saveAllToDownloads_continuesAfterFailureAndCountsOnlyNewCopies() = runTest {
+        val paths = List(3) { source.absolutePath }
+        val progress = mutableListOf<SaveHelper.SaveCounts>()
+        val result = SaveHelper.saveAllToDownloads(context, paths) { counts ->
+            progress += counts
+            provider.queryFailure = if (counts.completed == 0) SecurityException() else null
+            provider.existingRelativePath = if (counts.completed == 2) "Download/Ferrot/" else null
+        }
+
+        assertEquals(listOf(0, 1, 2), progress.map { it.completed })
+        assertEquals(listOf(0, 0, 1), progress.map { it.saved })
+        assertEquals(SaveHelper.SaveCounts(saved = 1, alreadySaved = 1, failed = 1), result)
+        assertArrayEquals(source.readBytes(), provider.output.readBytes())
+    }
+
+    @Test
+    fun cancellationRemovesPendingEntryAndPropagates() {
+        assertThrows(CancellationException::class.java) {
+            SaveHelper.copyToDownloads(context, source.absolutePath) {
+                throw CancellationException()
+            }
+        }
+
+        assertEquals(listOf("query", "insert", "open", "delete"), provider.calls)
+        assertEquals(provider.itemUri, provider.deletedUri)
     }
 
     @Test
@@ -218,7 +248,7 @@ class SaveHelperTest {
             queryFailure?.let { throw it }
             assertEquals(MediaStore.Downloads.EXTERNAL_CONTENT_URI, uri)
             assertEquals(
-                "(relative_path = ? OR relative_path = ?) AND _display_name = ?",
+                "(relative_path = ? OR relative_path = ?) AND _display_name = ? AND is_pending = 0",
                 selection
             )
             assertArrayEquals(

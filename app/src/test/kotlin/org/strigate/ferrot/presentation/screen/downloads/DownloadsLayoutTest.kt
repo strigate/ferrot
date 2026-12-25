@@ -36,6 +36,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowSystemClock
 import org.strigate.ferrot.presentation.local.LocalIoDispatcher
+import org.strigate.ferrot.domain.model.SaveDownloadsState
 import org.strigate.ferrot.presentation.model.DownloadItemUiData
 import org.strigate.ferrot.presentation.model.DownloadStatusUiData
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
@@ -325,6 +326,7 @@ class DownloadsLayoutTest {
                             uiState = state,
                             inputSearchQuery = "",
                             isArchived = false,
+                            saveDownloadsState = SaveDownloadsState(),
                             onUpdateSearchQuery = {},
                             onNavigateBack = {},
                             onNavigateToDownload = {},
@@ -338,6 +340,7 @@ class DownloadsLayoutTest {
                             onUpdateDownloadsArchived = { _, _ -> },
                             onToggleDownloadsSeen = {},
                             onRetryFailedDownloads = {},
+                            onSaveSelectedDownloads = { _, _ -> null },
                             onStopAllDownloads = {},
                             onToggleGridLayout = {},
                             lazyGridState = grid,

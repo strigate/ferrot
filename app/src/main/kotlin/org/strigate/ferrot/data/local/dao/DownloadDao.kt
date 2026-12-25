@@ -16,6 +16,32 @@ interface DownloadDao {
     @Query("SELECT * FROM download ORDER BY enqueuedAtMillis DESC")
     suspend fun getAll(): List<DownloadEntity>
 
+    @Query(
+        """
+        SELECT video.filePath FROM download_video AS video
+        JOIN download ON download.id = video.downloadId
+        WHERE :includeVideo
+            AND download.id IN (:ids)
+            AND download.status = :status
+            AND NOT download.pendingDelete
+
+        UNION ALL
+
+        SELECT audio.filePath FROM download_audio AS audio
+        JOIN download ON download.id = audio.downloadId
+        WHERE :includeAudio
+            AND download.id IN (:ids)
+            AND download.status = :status
+            AND NOT download.pendingDelete
+        """,
+    )
+    suspend fun getMediaFilePaths(
+        ids: Collection<Long>,
+        status: DownloadStatus,
+        includeVideo: Boolean,
+        includeAudio: Boolean,
+    ): List<String>
+
     @Query("SELECT * FROM download WHERE id = :id")
     suspend fun getById(id: Long): DownloadEntity?
 

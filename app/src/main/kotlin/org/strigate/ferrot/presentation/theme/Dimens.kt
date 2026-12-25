@@ -20,6 +20,10 @@ data class Dimens(
     val spacingXLarge: Dp = 32.dp,
     val spacingXXLarge: Dp = 48.dp,
 
+    val dialogMaxWidth: Dp = 560.dp,
+    val dialogHorizontalMargin: Dp = 24.dp,
+    val dialogHorizontalPadding: Dp = 20.dp,
+
     val iconXXSmall: Dp = 16.dp,
     val iconXSmall: Dp = 24.dp,
     val iconSmall: Dp = 32.dp,

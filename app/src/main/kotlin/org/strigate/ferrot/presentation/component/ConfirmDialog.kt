@@ -1,6 +1,5 @@
 package org.strigate.ferrot.presentation.component
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,7 +18,7 @@ fun ConfirmDialog(
     negativeButtonText: String,
     isDestructive: Boolean = false,
 ) {
-    AlertDialog(
+    ActionDialog(
         onDismissRequest = onDismissRequest,
         title = {
             Text(

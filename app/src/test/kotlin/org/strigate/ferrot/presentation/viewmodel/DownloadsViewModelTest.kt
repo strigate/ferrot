@@ -39,6 +39,8 @@ import org.strigate.ferrot.domain.model.AvailableUpdate
 import org.strigate.ferrot.domain.model.DownloadStatus
 import org.strigate.ferrot.domain.model.DownloadSwipeAction
 import org.strigate.ferrot.domain.model.DownloadWithMetadata
+import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
+import org.strigate.ferrot.domain.model.SaveDownloadsState
 import org.strigate.ferrot.domain.usecase.AvailableUpdateUseCase
 import org.strigate.ferrot.domain.usecase.DownloadProgressUseCase
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
@@ -47,8 +49,10 @@ import org.strigate.ferrot.domain.usecase.SettingsUseCase
 import org.strigate.ferrot.domain.usecase.StateUseCase
 import org.strigate.ferrot.domain.usecase.availableupdate.GetAvailableUpdateAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
+import org.strigate.ferrot.domain.usecase.download.GetSaveDownloadsStateAsFlowUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadsDelayedUseCase
 import org.strigate.ferrot.domain.usecase.download.RequestDeletePendingDownloadsImmediateUseCase
+import org.strigate.ferrot.domain.usecase.download.RequestSaveDownloadsUseCase
 import org.strigate.ferrot.domain.usecase.download.StopDownloadUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadStatusUseCase
 import org.strigate.ferrot.domain.usecase.download.UpdateDownloadsPendingDeleteUseCase
@@ -85,6 +89,12 @@ class DownloadsViewModelTest {
 
     @Mock
     private lateinit var downloadUseCase: DownloadUseCase
+
+    @Mock
+    private lateinit var requestSaveDownloadsUseCase: RequestSaveDownloadsUseCase
+
+    @Mock
+    private lateinit var getSaveDownloadsStateAsFlowUseCase: GetSaveDownloadsStateAsFlowUseCase
 
     @Mock
     private lateinit var stopDownloadUseCase: StopDownloadUseCase
@@ -219,7 +229,9 @@ class DownloadsViewModelTest {
         waitForUiState(viewModel) { it is DownloadsUiState.Data }
         viewModel.updateSearchQuery("Failed")
         waitForUiState(viewModel) {
-            (it as? DownloadsUiState.Data)?.data?.downloads?.map { download -> download.id } == listOf(1L)
+            (it as? DownloadsUiState.Data)?.data?.downloads?.map { download -> download.id } == listOf(
+                1L
+            )
         }
 
         for (status in listOf(
@@ -587,6 +599,90 @@ class DownloadsViewModelTest {
             .invoke(2L)
 
         collector.cancel()
+    }
+
+    @Test
+    fun saveSelectedDownloads_savesOnlyCompletedSearchResultsInArchive() = runTest(testDispatcher) {
+        val completed = createDownload(id = 1L, title = "Alpha", status = DownloadStatus.COMPLETED)
+        val viewModel = createViewModel(
+            downloadsFlow = MutableStateFlow(listOf(completed)),
+            archivedDownloadsFlow = MutableStateFlow(
+                value = listOf(
+                    completed.copy(id = 2L),
+                    completed.copy(id = 3L, title = "Beta"),
+                    completed.copy(id = 4L, pendingDelete = true),
+                    completed.copy(id = 5L, status = DownloadStatus.DOWNLOADING),
+                    completed.copy(id = 6L, status = DownloadStatus.FAILED),
+                    completed.copy(id = 7L),
+                ),
+            ),
+            archived = true,
+            updateFlow = MutableStateFlow(null),
+        )
+        viewModel.updateSearchQuery("alpha")
+        waitForUiState(viewModel) { it is DownloadsUiState.Data }
+
+        viewModel.saveSelectedDownloads(
+            selectedIds = setOf(1L, 2L, 3L, 4L, 5L, 6L),
+            mediaType = SaveDownloadsMediaType.BOTH,
+        )
+
+        verify(requestSaveDownloadsUseCase)
+            .invoke(listOf(2L), SaveDownloadsMediaType.BOTH)
+    }
+
+    @Test
+    fun saveSelectedDownloads_savesAllCompletedItemsWhenAllAreSelected() = runTest(testDispatcher) {
+        val completed = createDownload(id = 1L, title = "Alpha", status = DownloadStatus.COMPLETED)
+        val viewModel = createViewModel(
+            downloadsFlow = MutableStateFlow(
+                value = listOf(
+                    completed,
+                    completed.copy(id = 2L, status = DownloadStatus.DOWNLOADING),
+                    completed.copy(id = 3L),
+                ),
+            ),
+            updateFlow = MutableStateFlow(null),
+        )
+        waitForUiState(viewModel) { it is DownloadsUiState.Data }
+
+        viewModel.saveSelectedDownloads(
+            selectedIds = setOf(1L, 2L, 3L),
+            mediaType = SaveDownloadsMediaType.VIDEO,
+        )
+
+        verify(requestSaveDownloadsUseCase)
+            .invoke(listOf(1L, 3L), SaveDownloadsMediaType.VIDEO)
+    }
+
+    @Test
+    fun saveSelectedDownloads_waitsForExistingWorkToFinish() = runTest(testDispatcher) {
+        val savingDownloads = MutableStateFlow(SaveDownloadsState(saving = true))
+        val completed = createDownload(id = 1L, title = "Alpha", status = DownloadStatus.COMPLETED)
+        val viewModel = createViewModel(
+            downloadsFlow = MutableStateFlow(listOf(completed)),
+            updateFlow = MutableStateFlow(null),
+            saveDownloadsStateFlow = savingDownloads,
+        )
+        waitForUiState(viewModel) { it is DownloadsUiState.Data }
+        viewModel.saveDownloadsState.first { it.saving }
+
+        viewModel.saveSelectedDownloads(setOf(1L), SaveDownloadsMediaType.AUDIO)
+
+        verify(requestSaveDownloadsUseCase, never())
+            .invoke(listOf(1L), SaveDownloadsMediaType.AUDIO)
+
+        savingDownloads.value = SaveDownloadsState()
+        viewModel.saveDownloadsState.first { !it.saving }
+        `when`(requestSaveDownloadsUseCase.invoke(listOf(1L), SaveDownloadsMediaType.AUDIO))
+            .thenReturn("save-id")
+
+        val workId = viewModel.saveSelectedDownloads(setOf(1L), SaveDownloadsMediaType.AUDIO)
+
+        assertEquals("save-id", workId)
+
+        verify(requestSaveDownloadsUseCase)
+            .invoke(listOf(1L), SaveDownloadsMediaType.AUDIO)
     }
 
     @Test
@@ -1077,6 +1173,7 @@ class DownloadsViewModelTest {
         leftSwipeActionFlow: Flow<DownloadSwipeAction> = MutableStateFlow(DownloadSwipeAction.ARCHIVE),
         rightSwipeActionFlow: Flow<DownloadSwipeAction> = MutableStateFlow(DownloadSwipeAction.DELETE),
         archived: Boolean = false,
+        saveDownloadsStateFlow: Flow<SaveDownloadsState> = MutableStateFlow(SaveDownloadsState()),
         keepScreenAwakeEnabledFlow: Flow<Boolean> = MutableStateFlow(false),
     ): DownloadsViewModel {
         `when`(getDownloadsWithMetadataAsFlowUseCase.invoke(false))
@@ -1125,6 +1222,8 @@ class DownloadsViewModelTest {
             .thenReturn(getArchivedDownloadsGridLayoutEnabledUseCase)
         `when`(stateUseCase.toggleArchivedDownloadsGridLayoutEnabledUseCase)
             .thenReturn(toggleArchivedDownloadsGridLayoutEnabledUseCase)
+        `when`(getSaveDownloadsStateAsFlowUseCase.invoke())
+            .thenReturn(saveDownloadsStateFlow)
 
         return DownloadsViewModel(
             defaultDispatcher = testDispatcher,
@@ -1137,6 +1236,8 @@ class DownloadsViewModelTest {
             downloadProgressUseCase = downloadProgressUseCase,
             availableUpdateUseCase = availableUpdateUseCase,
             startDownloadCombinedUseCase = startDownloadCombinedUseCase,
+            requestSaveDownloadsUseCase = requestSaveDownloadsUseCase,
+            getSaveDownloadsStateAsFlowUseCase = getSaveDownloadsStateAsFlowUseCase,
             stopDownloadsUseCase = stopDownloadUseCase,
             clearNotificationsByDownloadIdUseCase = clearNotificationsByDownloadIdUseCase,
         ).also { viewModels += it }
