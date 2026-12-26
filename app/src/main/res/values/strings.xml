@@ -90,7 +90,6 @@
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
     <string name="share_to">Share to…</string>
-    <string name="save_selected">Save selected</string>
     <string name="save">Save</string>
     <string name="select_all">Select all</string>
     <string name="retry_failed">Retry failed</string>
@@ -228,6 +227,7 @@
     <string name="content_description_select_download">Select download</string>
     <string name="content_description_deselect_download">Deselect download</string>
     <string name="content_description_save_to_device">Save to device</string>
+    <string name="content_description_more_options">More options</string>
     <string name="content_description_select_all">Select all</string>
     <string name="content_description_mark_seen">Mark as seen</string>
     <string name="content_description_mark_unseen">Mark as unseen</string>

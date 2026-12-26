@@ -2,13 +2,9 @@ package org.strigate.ferrot.presentation.screen.downloads
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -47,12 +43,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import org.strigate.ferrot.R
 import org.strigate.ferrot.presentation.theme.LocalDimens
@@ -310,119 +304,123 @@ internal fun DownloadsSelectionTopBar(
     onArchive: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val dimens = LocalDimens.current
-    val density = LocalDensity.current
-    val textMeasurer = rememberTextMeasurer()
-    val countWidth = textMeasurer.measure(
-        text = selectionCountTitle,
-        style = MaterialTheme.typography.titleLarge,
-        maxLines = 1,
-    ).size.width
-    val sizeWidth = textMeasurer.measure(
-        text = selectionSizeTitle,
-        style = MaterialTheme.typography.bodySmall,
-        maxLines = 1,
-    ).size.width
-    val titleWidth = with(density) { maxOf(countWidth, sizeWidth).toDp() }
-    val actions: @Composable () -> Unit = {
-        IconButton(onClick = onToggleAll) {
-            Icon(
-                imageVector = Icons.Filled.SelectAll,
-                contentDescription = stringResource(R.string.content_description_select_all),
-            )
-        }
-        IconButton(onClick = onToggleSeen) {
-            Icon(
-                imageVector = if (shouldMarkSelectionSeen) {
-                    Icons.Filled.Visibility
-                } else {
-                    Icons.Filled.VisibilityOff
-                },
-                contentDescription = if (shouldMarkSelectionSeen) {
-                    stringResource(R.string.content_description_mark_seen)
-                } else {
-                    stringResource(R.string.content_description_mark_unseen)
-                },
-            )
-        }
-        IconButton(
-            enabled = canSaveDownloads,
-            onClick = onSaveSelectedDownloads,
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Save,
-                contentDescription = stringResource(R.string.save_selected),
-            )
-        }
-        IconButton(onClick = onArchive) {
-            Icon(
-                imageVector = if (isArchived) {
-                    Icons.Filled.Unarchive
-                } else {
-                    Icons.Filled.Archive
-                },
-                contentDescription = if (isArchived) {
-                    stringResource(R.string.content_description_unarchive)
-                } else {
-                    stringResource(R.string.content_description_archive)
-                },
-            )
-        }
-        IconButton(onClick = onDelete) {
-            Icon(
-                imageVector = Icons.Filled.Delete,
-                contentDescription = stringResource(R.string.content_description_delete),
-            )
-        }
-    }
+    var menuExpanded by remember { mutableStateOf(false) }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val useTwoRows = maxWidth < titleWidth + dimens.iconMedium * 6 + dimens.spacingXLarge
-        Column(
-            modifier = Modifier.background(RefineryTopAppBarDefaults.colors().containerColor),
-        ) {
-            TopAppBar(
-                colors = RefineryTopAppBarDefaults.colors(),
-                navigationIcon = {
-                    IconButton(onClick = onClearSelection) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = null,
-                        )
-                    }
-                },
-                title = {
-                    Column {
-                        Text(
-                            text = selectionCountTitle,
-                            style = MaterialTheme.typography.titleLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = selectionSizeTitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                },
-                actions = {
-                    if (!useTwoRows) actions()
-                },
-            )
-            if (useTwoRows) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = dimens.spacingXSmall),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
+    TopAppBar(
+        colors = RefineryTopAppBarDefaults.colors(),
+        navigationIcon = {
+            IconButton(onClick = onClearSelection) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = null,
+                )
+            }
+        },
+        title = {
+            Column {
+                Text(
+                    text = selectionCountTitle,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = selectionSizeTitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onToggleAll) {
+                Icon(
+                    imageVector = Icons.Filled.SelectAll,
+                    contentDescription = stringResource(R.string.content_description_select_all),
+                )
+            }
+            IconButton(onClick = onToggleSeen) {
+                Icon(
+                    imageVector = if (shouldMarkSelectionSeen) {
+                        Icons.Filled.Visibility
+                    } else {
+                        Icons.Filled.VisibilityOff
+                    },
+                    contentDescription = if (shouldMarkSelectionSeen) {
+                        stringResource(R.string.content_description_mark_seen)
+                    } else {
+                        stringResource(R.string.content_description_mark_unseen)
+                    },
+                )
+            }
+            Box {
+                IconButton(onClick = { menuExpanded = true }) {
+                    Icon(
+                        imageVector = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.content_description_more_options),
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
                 ) {
-                    actions()
+                    DropdownMenuItem(
+                        text = { Text(text = stringResource(R.string.save)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Save,
+                                contentDescription = null,
+                            )
+                        },
+                        enabled = canSaveDownloads,
+                        onClick = {
+                            menuExpanded = false
+                            onSaveSelectedDownloads()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(
+                                    id = if (isArchived) {
+                                        R.string.content_description_unarchive
+                                    } else {
+                                        R.string.content_description_archive
+                                    },
+                                ),
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (isArchived) {
+                                    Icons.Filled.Unarchive
+                                } else {
+                                    Icons.Filled.Archive
+                                },
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onArchive()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(text = stringResource(R.string.content_description_delete)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onDelete()
+                        },
+                    )
                 }
             }
-        }
-    }
+        },
+    )
 }

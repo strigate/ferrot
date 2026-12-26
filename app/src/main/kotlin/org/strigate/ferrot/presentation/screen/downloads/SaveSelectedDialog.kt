@@ -50,7 +50,7 @@ internal fun SaveSelectedDialog(
         onDismissRequest = onDismissRequest,
         title = {
             Text(
-                text = stringResource(R.string.save_selected),
+                text = stringResource(R.string.save),
                 style = TextStyles.dialogTitle(),
             )
         },
