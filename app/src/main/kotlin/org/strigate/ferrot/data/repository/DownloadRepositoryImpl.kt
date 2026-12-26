@@ -7,6 +7,7 @@ import org.strigate.ferrot.data.mapper.toDomain
 import org.strigate.ferrot.data.mapper.toEntity
 import org.strigate.ferrot.domain.model.Download
 import org.strigate.ferrot.domain.model.DownloadStatus
+import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
 import org.strigate.ferrot.domain.repository.DownloadRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,6 +24,20 @@ class DownloadRepositoryImpl @Inject constructor(
         return downloadDao
             .getAll()
             .map { it.toDomain() }
+    }
+
+    override suspend fun getCompletedMediaFilePaths(
+        ids: Collection<Long>,
+        mediaType: SaveDownloadsMediaType,
+    ): List<String> {
+        return ids.chunked(MEDIA_FILE_PATH_IDS_BATCH_SIZE).flatMap { batch ->
+            downloadDao.getMediaFilePaths(
+                ids = batch,
+                status = DownloadStatus.COMPLETED.toEntity(),
+                includeVideo = mediaType != SaveDownloadsMediaType.AUDIO,
+                includeAudio = mediaType != SaveDownloadsMediaType.VIDEO,
+            )
+        }
     }
 
     override suspend fun getById(id: Long): Download? {
@@ -68,5 +83,9 @@ class DownloadRepositoryImpl @Inject constructor(
 
     override suspend fun deleteById(id: Long): Int {
         return downloadDao.deleteById(id)
+    }
+
+    companion object {
+        private const val MEDIA_FILE_PATH_IDS_BATCH_SIZE = 490
     }
 }

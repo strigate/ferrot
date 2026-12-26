@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Settings
@@ -295,12 +296,16 @@ internal fun DownloadsSelectionTopBar(
     selectionSizeTitle: String,
     shouldMarkSelectionSeen: Boolean,
     isArchived: Boolean,
+    canSaveDownloads: Boolean,
     onClearSelection: () -> Unit,
     onToggleAll: () -> Unit,
     onToggleSeen: () -> Unit,
+    onSaveSelectedDownloads: () -> Unit,
     onArchive: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
+
     TopAppBar(
         colors = RefineryTopAppBarDefaults.colors(),
         navigationIcon = {
@@ -315,6 +320,7 @@ internal fun DownloadsSelectionTopBar(
             Column {
                 Text(
                     text = selectionCountTitle,
+                    style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -348,25 +354,72 @@ internal fun DownloadsSelectionTopBar(
                     },
                 )
             }
-            IconButton(onClick = onArchive) {
-                Icon(
-                    imageVector = if (isArchived) {
-                        Icons.Filled.Unarchive
-                    } else {
-                        Icons.Filled.Archive
-                    },
-                    contentDescription = if (isArchived) {
-                        stringResource(R.string.content_description_unarchive)
-                    } else {
-                        stringResource(R.string.content_description_archive)
-                    },
-                )
-            }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Filled.Delete,
-                    contentDescription = stringResource(R.string.content_description_delete),
-                )
+            Box {
+                IconButton(onClick = { menuExpanded = true }) {
+                    Icon(
+                        imageVector = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.content_description_more_options),
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(text = stringResource(R.string.save)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Save,
+                                contentDescription = null,
+                            )
+                        },
+                        enabled = canSaveDownloads,
+                        onClick = {
+                            menuExpanded = false
+                            onSaveSelectedDownloads()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(
+                                    id = if (isArchived) {
+                                        R.string.content_description_unarchive
+                                    } else {
+                                        R.string.content_description_archive
+                                    },
+                                ),
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (isArchived) {
+                                    Icons.Filled.Unarchive
+                                } else {
+                                    Icons.Filled.Archive
+                                },
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onArchive()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(text = stringResource(R.string.content_description_delete)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onDelete()
+                        },
+                    )
+                }
             }
         },
     )

@@ -27,6 +27,7 @@ import org.strigate.ferrot.domain.usecase.combined.DeleteDownloadAndRelatedCombi
 import org.strigate.ferrot.domain.usecase.combined.GetResumableDownloadsCombinedUseCase
 import org.strigate.ferrot.domain.usecase.combined.RefreshDownloadMetadataCombinedUseCase
 import org.strigate.ferrot.domain.usecase.combined.StartDownloadCombinedUseCase
+import org.strigate.ferrot.domain.usecase.download.GetCompletedMediaFilePathsUseCase
 import org.strigate.ferrot.domain.usecase.download.StopDownloadUseCase
 import org.strigate.ferrot.domain.work.BackgroundWorkScheduler
 import org.strigate.ferrot.work.DeleteAllDuplicateDownloadsWorker
@@ -39,6 +40,7 @@ import org.strigate.ferrot.work.DownloadAvailableUpdateWorker
 import org.strigate.ferrot.work.DownloadWorker
 import org.strigate.ferrot.work.RefreshDownloadMetadataWorker
 import org.strigate.ferrot.work.RequeueResumableDownloadsWorker
+import org.strigate.ferrot.work.SaveDownloadsWorker
 import org.strigate.ferrot.work.UpdateDependenciesWorker
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -65,6 +67,7 @@ class WorkerFactory @Inject constructor(
     private val downloadProgressUseCase: DownloadProgressUseCase,
     private val getResumableDownloadsCombinedUseCase: GetResumableDownloadsCombinedUseCase,
     private val startDownloadCombinedUseCase: StartDownloadCombinedUseCase,
+    private val getCompletedMediaFilePathsUseCase: GetCompletedMediaFilePathsUseCase,
     private val stopDownloadUseCase: StopDownloadUseCase,
     private val deleteDownloadAndRelatedCombinedUseCase: DeleteDownloadAndRelatedCombinedUseCase,
     private val refreshDownloadMetadataCombinedUseCase: RefreshDownloadMetadataCombinedUseCase,
@@ -135,6 +138,16 @@ class WorkerFactory @Inject constructor(
                     appContext = appContext,
                     workerParameters = workerParameters,
                     refreshDownloadMetadataCombinedUseCase = refreshDownloadMetadataCombinedUseCase,
+                )
+            }
+
+            SaveDownloadsWorker::class.java.name -> {
+                SaveDownloadsWorker(
+                    appContext = appContext,
+                    workerParameters = workerParameters,
+                    ioDispatcher = ioDispatcher,
+                    notificationService = notificationService,
+                    getCompletedMediaFilePathsUseCase = getCompletedMediaFilePathsUseCase,
                 )
             }
 

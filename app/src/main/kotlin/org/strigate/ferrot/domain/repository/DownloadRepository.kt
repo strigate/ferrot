@@ -3,10 +3,16 @@ package org.strigate.ferrot.domain.repository
 import kotlinx.coroutines.flow.Flow
 import org.strigate.ferrot.domain.model.Download
 import org.strigate.ferrot.domain.model.DownloadStatus
+import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
 
 interface DownloadRepository {
     suspend fun save(download: Download): Long
     suspend fun getAll(): List<Download>
+    suspend fun getCompletedMediaFilePaths(
+        ids: Collection<Long>,
+        mediaType: SaveDownloadsMediaType,
+    ): List<String>
+
     suspend fun getById(id: Long): Download?
     fun getByIdAsFlow(id: Long): Flow<Download?>
     suspend fun updateStatusById(

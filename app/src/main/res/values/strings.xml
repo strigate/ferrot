@@ -13,6 +13,11 @@
     <string name="notification_title_summary">You have new notifications</string>
     <string name="notification_title_app_update">App update</string>
     <string name="notification_title_deleted">Deleted</string>
+    <string name="notification_title_saving_downloads">Saving files</string>
+    <string name="notification_title_saved_progress">Saved %1$d of %2$d</string>
+    <string name="notification_title_save_complete">Save complete</string>
+    <string name="notification_title_no_files_to_save">No files to save</string>
+    <string name="notification_title_save_failed">Could not save files</string>
     <string name="notification_action_install">Install</string>
     <string name="notification_action_mark_seen">Mark as seen</string>
     <string name="notification_action_share">Share</string>
@@ -23,6 +28,10 @@
     <string name="notification_action_undo">Undo</string>
 
     <!-- Notifications: text -->
+    <string name="notification_text_saved_count">Saved: %1$d</string>
+    <string name="notification_text_skipped_count">Skipped: %1$d</string>
+    <string name="notification_text_save_failed_count">Failed: %1$d</string>
+    <string name="notification_text_save_counts">%1$d skipped · %2$d failed</string>
     <string name="notification_text_updating_dependencies">Updating dependencies</string>
     <string name="notification_text_downloading_app_update">Downloading app update</string>
     <string name="notification_text_downloading">Downloading</string>
@@ -81,13 +90,16 @@
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
     <string name="share_to">Share to…</string>
+    <string name="save">Save</string>
     <string name="select_all">Select all</string>
     <string name="retry_failed">Retry failed</string>
     <string name="never">Never</string>
     <string name="video">Video</string>
     <string name="audio">Audio</string>
+    <string name="video_and_audio">Video + Audio</string>
 
     <!-- Dialogs -->
+    <string name="save_selected_dialog_description">Save completed files to %1$s. Existing copies are skipped.</string>
     <string name="confirm_dialog_delete_download_title">Delete download</string>
     <string name="confirm_dialog_delete_download_description">Are you sure you want to delete this download?</string>
     <string name="confirm_dialog_delete_cookie_set_title">Delete cookies</string>
@@ -215,6 +227,7 @@
     <string name="content_description_select_download">Select download</string>
     <string name="content_description_deselect_download">Deselect download</string>
     <string name="content_description_save_to_device">Save to device</string>
+    <string name="content_description_more_options">More options</string>
     <string name="content_description_select_all">Select all</string>
     <string name="content_description_mark_seen">Mark as seen</string>
     <string name="content_description_mark_unseen">Mark as unseen</string>

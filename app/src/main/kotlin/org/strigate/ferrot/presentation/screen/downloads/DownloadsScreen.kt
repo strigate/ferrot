@@ -53,6 +53,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.strigate.ferrot.R
+import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
+import org.strigate.ferrot.domain.model.SaveDownloadsState
 import org.strigate.ferrot.helper.InstallHelper
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.component.AvailableUpdateBanner
@@ -60,6 +62,7 @@ import org.strigate.ferrot.presentation.component.state.ErrorState
 import org.strigate.ferrot.presentation.component.state.LoadingState
 import org.strigate.ferrot.presentation.event.DownloadsEvent
 import org.strigate.ferrot.presentation.model.DownloadItemUiData
+import org.strigate.ferrot.presentation.model.DownloadStatusUiData
 import org.strigate.ferrot.presentation.model.isActive
 import org.strigate.ferrot.presentation.state.DownloadsUiState
 import org.strigate.ferrot.presentation.theme.LocalDimens
@@ -82,6 +85,7 @@ fun DownloadsScreen(
     val context = LocalContext.current
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val saveDownloadsState by viewModel.saveDownloadsState.collectAsStateWithLifecycle()
     val inputSearchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
 
     val initialDrawModifier = Modifier.ensureInitialDraw(
@@ -123,6 +127,7 @@ fun DownloadsScreen(
         onSharedDownloadShown = onSharedDownloadShown,
         inputSearchQuery = inputSearchQuery,
         isArchived = isArchived,
+        saveDownloadsState = saveDownloadsState,
         onUpdateSearchQuery = viewModel::updateSearchQuery,
         onNavigateBack = navController::navigateUp,
         onNavigateToDownload = { item ->
@@ -143,6 +148,7 @@ fun DownloadsScreen(
         onUpdateDownloadsArchived = viewModel::updateDownloadsArchived,
         onToggleDownloadsSeen = viewModel::toggleDownloadsSeen,
         onRetryFailedDownloads = viewModel::retryFailedDownloads,
+        onSaveSelectedDownloads = viewModel::saveSelectedDownloads,
         onStopAllDownloads = viewModel::stopAllDownloads,
         onToggleGridLayout = viewModel::toggleGridLayoutEnabled,
         initialDrawModifier = initialDrawModifier,
@@ -155,6 +161,7 @@ internal fun DownloadsScreenContent(
     uiState: DownloadsUiState,
     inputSearchQuery: String,
     isArchived: Boolean,
+    saveDownloadsState: SaveDownloadsState,
     onUpdateSearchQuery: (String) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToDownload: (DownloadItemUiData) -> Unit,
@@ -168,6 +175,7 @@ internal fun DownloadsScreenContent(
     onUpdateDownloadsArchived: (Set<Long>, Boolean) -> Unit,
     onToggleDownloadsSeen: (Set<Long>) -> Unit,
     onRetryFailedDownloads: () -> Unit,
+    onSaveSelectedDownloads: (Set<Long>, SaveDownloadsMediaType) -> String?,
     onStopAllDownloads: () -> Unit,
     onToggleGridLayout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -185,8 +193,13 @@ internal fun DownloadsScreenContent(
     val searchFocusRequester = remember { FocusRequester() }
     val snackbarHostState = remember { SnackbarHostState() }
     var searchActive by rememberSaveable { mutableStateOf(false) }
+    var showSaveSelectedDialog by rememberSaveable { mutableStateOf(false) }
     val selection = rememberSaveable(saver = DownloadsSelectionState.Saver) {
         DownloadsSelectionState()
+    }
+
+    LaunchedEffect(saveDownloadsState.successfulWorkId, selection.pendingSaveId) {
+        selection.finishSave(saveDownloadsState.successfulWorkId)
     }
 
     val downloadsData = (uiState as? DownloadsUiState.Data)?.data
@@ -272,6 +285,22 @@ internal fun DownloadsScreenContent(
         onConfirmPendingDelete = onRequestDeletePendingDownloadsImmediate,
     )
 
+    val canSaveDownloads = selectionMode
+            && !saveDownloadsState.saving
+            && downloadsData?.searchQuery == inputSearchQuery
+            && downloads.any { it.id in selection.selectedIds && it.status == DownloadStatusUiData.COMPLETED }
+
+    if (showSaveSelectedDialog) {
+        SaveSelectedDialog(
+            enabled = canSaveDownloads,
+            onSave = { mediaType ->
+                showSaveSelectedDialog = false
+                selection.pendingSaveId = onSaveSelectedDownloads(selection.selectedIds, mediaType)
+            },
+            onDismissRequest = { showSaveSelectedDialog = false },
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -282,11 +311,13 @@ internal fun DownloadsScreenContent(
                     selectionSizeTitle = selectionSizeTitle,
                     shouldMarkSelectionSeen = shouldMarkSelectionSeen,
                     isArchived = isArchived,
+                    canSaveDownloads = canSaveDownloads,
                     onClearSelection = { selection.selectedIds = emptySet() },
                     onToggleAll = {
                         selection.selectedIds = if (allSelected) emptySet() else allIds
                     },
                     onToggleSeen = { onToggleDownloadsSeen(selection.selectedIds) },
+                    onSaveSelectedDownloads = { showSaveSelectedDialog = true },
                     onArchive = {
                         selection.archiveSelected(lazyGridState.layoutInfo.visibleItemsInfo.map { it.key }) { ids ->
                             onUpdateDownloadsArchived(ids, !isArchived)
