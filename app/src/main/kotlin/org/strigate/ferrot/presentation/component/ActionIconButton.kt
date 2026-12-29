@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.strigate.ferrot.presentation.theme.LocalDimens
-import org.strigate.refinery.theme.LocalRefineryDimens
 
 @Composable
 fun ActionIconButton(
@@ -26,7 +25,6 @@ fun ActionIconButton(
     imageVector: ImageVector,
     contentDescription: String,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
     val dimens = LocalDimens.current
     Box(
         modifier = modifier
@@ -38,7 +36,7 @@ fun ActionIconButton(
                 indication = LocalIndication.current,
                 onClick = onClick,
             )
-            .padding(refineryDimens.spacingSmall),
+            .padding(dimens.spacingSmall),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

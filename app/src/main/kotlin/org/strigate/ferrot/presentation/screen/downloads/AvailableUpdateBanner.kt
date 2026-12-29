@@ -1,4 +1,4 @@
-package org.strigate.ferrot.presentation.component
+package org.strigate.ferrot.presentation.screen.downloads
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import org.strigate.ferrot.R
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 @Composable
 fun AvailableUpdateBanner(
@@ -27,22 +27,22 @@ fun AvailableUpdateBanner(
     onClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     if (!localFilePath.isNullOrBlank()) {
         Surface(
             modifier = modifier,
             color = MaterialTheme.colorScheme.secondaryContainer,
-            tonalElevation = refineryDimens.zero,
-            shadowElevation = refineryDimens.zero,
-            shape = RoundedCornerShape(refineryDimens.radiusLarge),
+            tonalElevation = dimens.zero,
+            shadowElevation = dimens.zero,
+            shape = RoundedCornerShape(dimens.radiusLarge),
             onClick = { onClick(localFilePath) },
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
-                        horizontal = refineryDimens.spacingMedium,
-                        vertical = refineryDimens.spacingMediumAlt,
+                        horizontal = dimens.spacingMedium,
+                        vertical = dimens.spacingMediumAlt,
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -51,7 +51,7 @@ fun AvailableUpdateBanner(
                     imageVector = Icons.Filled.SystemUpdate,
                     contentDescription = null,
                 )
-                Spacer(Modifier.width(refineryDimens.spacingMediumAlt))
+                Spacer(Modifier.width(dimens.spacingMediumAlt))
                 Text(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,

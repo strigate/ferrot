@@ -1,4 +1,4 @@
-package org.strigate.refinery.component.settings
+package org.strigate.ferrot.presentation.component.settings
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 @Composable
 fun SettingsSection(
@@ -20,17 +20,17 @@ fun SettingsSection(
     title: String? = null,
     content: @Composable () -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = MaterialTheme.shapes.large,
         border = BorderStroke(
-            width = refineryDimens.dividerThin,
+            width = dimens.dividerThin,
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
         ),
-        tonalElevation = refineryDimens.tonalElevationHigh,
-        shadowElevation = refineryDimens.zero,
+        tonalElevation = dimens.tonalElevationHigh,
+        shadowElevation = dimens.zero,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -40,17 +40,17 @@ fun SettingsSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            start = refineryDimens.spacingMedium,
-                            top = refineryDimens.spacingMedium,
-                            end = refineryDimens.spacingMedium,
-                            bottom = refineryDimens.spacingXSmallAlt,
+                            start = dimens.spacingMedium,
+                            top = dimens.spacingMedium,
+                            end = dimens.spacingMedium,
+                            bottom = dimens.spacingXSmallAlt,
                         ),
                     icon = icon,
                     title = title,
                 )
             }
             CompositionLocalProvider(
-                LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
+                LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant,
             ) {
                 content()
             }

@@ -48,11 +48,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import org.strigate.ferrot.R
 import org.strigate.ferrot.extensions.toast
-import org.strigate.ferrot.presentation.component.ConfirmDialog
+import org.strigate.ferrot.presentation.component.dialog.ConfirmDialog
 import org.strigate.ferrot.presentation.event.GetCookiesEvent
+import org.strigate.ferrot.presentation.theme.FerrotTopAppBarDefaults
+import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.viewmodel.GetCookiesViewModel
-import org.strigate.refinery.theme.LocalRefineryDimens
-import org.strigate.refinery.theme.RefineryTopAppBarDefaults
 import java.net.URI
 
 @Composable
@@ -180,8 +180,7 @@ internal fun GetCookiesScreenContent(
     webViewContent: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
-
+    val dimens = LocalDimens.current
     state.overwritePrompt?.let { prompt ->
         ConfirmDialog(
             title = stringResource(R.string.confirm_dialog_replace_cookie_set_title),
@@ -192,7 +191,6 @@ internal fun GetCookiesScreenContent(
             positiveButtonText = stringResource(R.string.cookies_action_replace),
             negativeButtonText = stringResource(R.string.cancel),
             onPositiveClick = { onConfirmOverwrite(prompt) },
-            onNegativeClick = onDismissOverwrite,
             onDismissRequest = onDismissOverwrite,
         )
     }
@@ -200,7 +198,7 @@ internal fun GetCookiesScreenContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                colors = RefineryTopAppBarDefaults.colors(),
+                colors = FerrotTopAppBarDefaults.colors(),
                 navigationIcon = {
                     IconButton(
                         onClick = onClose,
@@ -241,7 +239,7 @@ internal fun GetCookiesScreenContent(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(refineryDimens.spacingMediumAlt),
+                                .padding(dimens.spacingMediumAlt),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -265,16 +263,16 @@ internal fun GetCookiesScreenContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(
-                                    start = refineryDimens.spacingMediumAlt,
-                                    end = refineryDimens.spacingMediumAlt,
-                                    bottom = refineryDimens.spacingMediumAlt,
+                                    start = dimens.spacingMediumAlt,
+                                    end = dimens.spacingMediumAlt,
+                                    bottom = dimens.spacingMediumAlt,
                                 ),
                         ) {
                             CookieLoginWarning()
                             OutlinedTextField(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = refineryDimens.spacingSmall)
+                                    .padding(top = dimens.spacingSmall)
                                     .focusRequester(focusRequester),
                                 value = state.addressText,
                                 onValueChange = onAddressTextChange,
@@ -309,8 +307,7 @@ internal fun GetCookiesScreenContent(
 private fun CookieLoginWarning(
     modifier: Modifier = Modifier,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
-
+    val dimens = LocalDimens.current
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -318,7 +315,7 @@ private fun CookieLoginWarning(
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
     ) {
         Text(
-            modifier = Modifier.padding(refineryDimens.spacingMedium),
+            modifier = Modifier.padding(dimens.spacingMedium),
             style = MaterialTheme.typography.bodySmall,
             text = stringResource(R.string.cookies_webview_warning),
         )

@@ -1,4 +1,4 @@
-package org.strigate.refinery.component.settings
+package org.strigate.ferrot.presentation.component.settings
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpOffset
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 internal data class SettingsDropdownMenuItem(
     val text: String,
@@ -31,16 +31,16 @@ internal fun SettingsDropdownMenu(
     if (!expanded) {
         return
     }
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     DropdownMenu(
-        modifier = modifier.padding(end = refineryDimens.spacingSmall),
+        modifier = modifier.padding(end = dimens.spacingSmall),
         onDismissRequest = onDismissRequest,
         expanded = expanded,
         shape = MaterialTheme.shapes.medium,
         containerColor = containerColor,
         offset = offset,
-        tonalElevation = refineryDimens.zero,
-        shadowElevation = refineryDimens.shadowElevationLow,
+        tonalElevation = dimens.zero,
+        shadowElevation = dimens.shadowElevationLow,
     ) {
         items.forEach { dropdownMenuItem ->
             DropdownMenuItem(

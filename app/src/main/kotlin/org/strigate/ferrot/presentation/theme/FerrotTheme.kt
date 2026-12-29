@@ -1,4 +1,4 @@
-package org.strigate.refinery.theme
+package org.strigate.ferrot.presentation.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -8,11 +8,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
-val RefineryPrimary = Color(0xFFFF8557)
+val FerrotPrimary = Color(0xFFFF8557)
 
 private val LightColorScheme = lightColorScheme(
-    primary = RefineryPrimary,
-    onPrimary = Color.White,
+    primary = FerrotPrimary,
+    onPrimary = Color(0xFF2B140D),
     primaryContainer = Color(0xFFFFE7DF),
     onPrimaryContainer = Color(0xFF2B140D),
 
@@ -37,7 +37,7 @@ private val LightColorScheme = lightColorScheme(
     surfaceTint = Color.Transparent,
     inverseSurface = Color(0xFF2F2B2A),
     inverseOnSurface = Color(0xFFF8EEEA),
-    inversePrimary = RefineryPrimary,
+    inversePrimary = FerrotPrimary,
     outline = Color(0xFF74747D),
     outlineVariant = Color(0xFFC7C6CC),
 
@@ -48,8 +48,8 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = RefineryPrimary,
-    onPrimary = Color.White,
+    primary = FerrotPrimary,
+    onPrimary = Color(0xFF2B140D),
     primaryContainer = Color(0xFF5C3125),
     onPrimaryContainer = Color(0xFFFFE7DF),
 
@@ -85,13 +85,13 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 @Composable
-fun RefineryTheme(
+fun FerrotTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dimens: RefineryDimens = RefineryDimens(),
+    dimens: Dimens = Dimens(),
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
-        LocalRefineryDimens provides dimens,
+        LocalDimens provides dimens,
     ) {
         MaterialTheme(
             colorScheme = if (darkTheme) {
@@ -99,7 +99,7 @@ fun RefineryTheme(
             } else {
                 LightColorScheme
             },
-            typography = RefineryTypography,
+            typography = FerrotTypography,
             content = content,
         )
     }

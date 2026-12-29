@@ -35,16 +35,14 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowSystemClock
-import org.strigate.ferrot.presentation.local.LocalIoDispatcher
 import org.strigate.ferrot.domain.model.SaveDownloadsState
+import org.strigate.ferrot.presentation.local.LocalIoDispatcher
 import org.strigate.ferrot.presentation.model.DownloadItemUiData
 import org.strigate.ferrot.presentation.model.DownloadStatusUiData
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
 import org.strigate.ferrot.presentation.model.DownloadsUiData
 import org.strigate.ferrot.presentation.state.DownloadsUiState
-import org.strigate.ferrot.presentation.theme.Dimens
-import org.strigate.ferrot.presentation.theme.LocalDimens
-import org.strigate.refinery.theme.RefineryTheme
+import org.strigate.ferrot.presentation.theme.FerrotTheme
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
@@ -305,9 +303,8 @@ class DownloadsLayoutTest {
         lateinit var host: View
         Robolectric.buildActivity(ComponentActivity::class.java).create().use { controller ->
             controller.get().setContent {
-                RefineryTheme {
+                FerrotTheme {
                     CompositionLocalProvider(
-                        LocalDimens provides Dimens(),
                         LocalIoDispatcher provides Dispatchers.IO,
                     ) {
                         host = LocalView.current
@@ -385,9 +382,8 @@ class DownloadsLayoutTest {
         Robolectric.buildActivity(ComponentActivity::class.java).apply {
             setup()
             get().setContent {
-                RefineryTheme {
+                FerrotTheme {
                     CompositionLocalProvider(
-                        LocalDimens provides Dimens(),
                         LocalIoDispatcher provides Dispatchers.IO,
                     ) {
                         composeRoot = LocalView.current as ViewRootForTest

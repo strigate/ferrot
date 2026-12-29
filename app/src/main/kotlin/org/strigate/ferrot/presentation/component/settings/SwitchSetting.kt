@@ -1,4 +1,4 @@
-package org.strigate.refinery.component.settings
+package org.strigate.ferrot.presentation.component.settings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -20,18 +18,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 @Composable
 fun SwitchSetting(
     text: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
     extraBottomPadding: Dp = 0.dp,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -42,10 +40,10 @@ fun SwitchSetting(
                 onCheckedChange(!checked)
             }
             .padding(
-                start = refineryDimens.spacingMedium,
-                top = refineryDimens.spacingMedium,
-                end = refineryDimens.spacingMedium,
-                bottom = refineryDimens.spacingMedium + extraBottomPadding,
+                start = dimens.spacingMedium,
+                top = dimens.spacingMedium,
+                end = dimens.spacingMedium,
+                bottom = dimens.spacingMedium + extraBottomPadding,
             ),
     ) {
         Row(
@@ -56,7 +54,7 @@ fun SwitchSetting(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(end = refineryDimens.spacingLarge),
+                    .padding(end = dimens.spacingLarge),
             ) {
                 Text(
                     style = MaterialTheme.typography.bodyMedium,
@@ -64,7 +62,7 @@ fun SwitchSetting(
                     text = text,
                 )
                 description?.let { currentDescription ->
-                    Spacer(modifier = Modifier.height(refineryDimens.spacingXSmall))
+                    Spacer(modifier = Modifier.height(dimens.spacingXSmall))
                     Text(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
@@ -72,14 +70,10 @@ fun SwitchSetting(
                     )
                 }
             }
-            Switch(
-                modifier = Modifier.height(refineryDimens.iconXSmall),
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = MaterialTheme.colorScheme.primary,
-                    checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                ),
-                onCheckedChange = onCheckedChange,
+            SettingsSwitch(
                 checked = checked,
+                onCheckedChange = onCheckedChange,
+                modifier = Modifier.height(dimens.iconXSmall),
             )
         }
     }

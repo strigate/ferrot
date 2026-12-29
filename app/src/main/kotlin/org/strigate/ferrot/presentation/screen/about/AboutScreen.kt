@@ -1,4 +1,4 @@
-package org.strigate.ferrot.presentation.screen
+package org.strigate.ferrot.presentation.screen.about
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -32,15 +32,14 @@ import org.strigate.ferrot.R
 import org.strigate.ferrot.extensions.copyToClipboard
 import org.strigate.ferrot.extensions.toast
 import org.strigate.ferrot.presentation.component.BackTopAppBar
-import org.strigate.ferrot.presentation.component.Copyright
+import org.strigate.ferrot.presentation.component.settings.SettingsIconRow
+import org.strigate.ferrot.presentation.component.settings.SettingsIconRowItem
+import org.strigate.ferrot.presentation.component.settings.SettingsSection
+import org.strigate.ferrot.presentation.component.settings.SettingsSectionDivider
+import org.strigate.ferrot.presentation.component.settings.TextSetting
 import org.strigate.ferrot.presentation.event.AboutEvent
+import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.viewmodel.AboutViewModel
-import org.strigate.refinery.component.settings.SettingsIconRow
-import org.strigate.refinery.component.settings.SettingsIconRowItem
-import org.strigate.refinery.component.settings.SettingsSection
-import org.strigate.refinery.component.settings.SettingsSectionDivider
-import org.strigate.refinery.component.settings.TextSetting
-import org.strigate.refinery.theme.LocalRefineryDimens
 
 @Composable
 fun AboutScreen(
@@ -130,13 +129,13 @@ private fun AboutContent(
     onUrlClick: (String) -> Unit,
     onCopyText: (String) -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     val urlStrigate = stringResource(R.string.url_strigate)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = refineryDimens.spacingMediumAlt)
+            .padding(horizontal = dimens.spacingMediumAlt)
             .verticalScroll(rememberScrollState()),
     ) {
         SettingsSection(
@@ -145,7 +144,7 @@ private fun AboutContent(
         ) {
             TextSetting(
                 text = stringResource(R.string.settings_title_build),
-                extraBottomPadding = refineryDimens.spacingXSmall,
+                extraBottomPadding = dimens.spacingXSmall,
                 description = BuildConfig.VERSION_NAME,
                 onLongClick = {
                     onCopyText(BuildConfig.VERSION_NAME)
@@ -154,7 +153,7 @@ private fun AboutContent(
                 onBuildClick()
             }
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))
+        Spacer(modifier = Modifier.height(dimens.spacingSmall))
         SettingsSection(
             icon = Icons.Outlined.Link,
             title = stringResource(R.string.settings_section_links),
@@ -184,7 +183,7 @@ private fun AboutContent(
             SettingsSectionDivider()
             TextSetting(
                 text = stringResource(R.string.settings_title_license),
-                extraBottomPadding = refineryDimens.spacingXSmall,
+                extraBottomPadding = dimens.spacingXSmall,
                 description = stringResource(R.string.settings_description_license),
                 onLongClick = {
                     onCopyText(urlLicense)
@@ -193,7 +192,7 @@ private fun AboutContent(
                 onUrlClick(urlLicense)
             }
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))
+        Spacer(modifier = Modifier.height(dimens.spacingSmall))
         SettingsSection {
             val urlGitHubStrigate = stringResource(R.string.url_github_strigate)
             val urlBluesky = stringResource(R.string.url_bluesky)

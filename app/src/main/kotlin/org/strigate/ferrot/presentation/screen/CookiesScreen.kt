@@ -47,18 +47,18 @@ import org.strigate.ferrot.R
 import org.strigate.ferrot.extensions.toast
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.component.BackTopAppBar
-import org.strigate.ferrot.presentation.component.ConfirmDialog
+import org.strigate.ferrot.presentation.component.dialog.ConfirmDialog
+import org.strigate.ferrot.presentation.component.settings.SettingsSection
+import org.strigate.ferrot.presentation.component.settings.SettingsSectionDivider
+import org.strigate.ferrot.presentation.component.settings.TextSetting
 import org.strigate.ferrot.presentation.component.state.ErrorState
 import org.strigate.ferrot.presentation.component.state.LoadingState
 import org.strigate.ferrot.presentation.event.CookiesEvent
 import org.strigate.ferrot.presentation.model.CookieSetSourceUiData
 import org.strigate.ferrot.presentation.model.CookieSetUiData
 import org.strigate.ferrot.presentation.state.CookiesUiState
+import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.viewmodel.CookiesViewModel
-import org.strigate.refinery.component.settings.SettingsSection
-import org.strigate.refinery.component.settings.SettingsSectionDivider
-import org.strigate.refinery.component.settings.TextSetting
-import org.strigate.refinery.theme.LocalRefineryDimens
 
 @Composable
 fun CookiesScreen(
@@ -120,21 +120,18 @@ internal fun CookiesScreenContent(
             title = stringResource(R.string.confirm_dialog_delete_cookie_set_title),
             message = stringResource(
                 R.string.confirm_dialog_delete_cookie_set_description,
-                cookieSet.name
+                cookieSet.name,
             ),
             positiveButtonText = stringResource(R.string.notification_action_delete),
             negativeButtonText = stringResource(R.string.cancel),
-            isDestructive = true,
             onPositiveClick = {
                 onDeleteCookieSet(cookieSet)
-                cookieSetPendingDelete = null
-            },
-            onNegativeClick = {
                 cookieSetPendingDelete = null
             },
             onDismissRequest = {
                 cookieSetPendingDelete = null
             },
+            isDestructive = true,
         )
     }
     Scaffold(
@@ -153,7 +150,7 @@ internal fun CookiesScreenContent(
                     .padding(contentPadding),
                 color = MaterialTheme.colorScheme.background,
             ) {
-                when (val state = uiState) {
+                when (uiState) {
                     is CookiesUiState.Loading -> {
                         LoadingState(
                             modifier = Modifier.fillMaxSize(),
@@ -163,7 +160,7 @@ internal fun CookiesScreenContent(
 
                     is CookiesUiState.Data -> {
                         CookiesContent(
-                            cookieSets = state.cookieSets,
+                            cookieSets = uiState.cookieSets,
                             onNavigateToGetCookies = onNavigateToGetCookies,
                             onImportFile = onImportFile,
                             onRequestDelete = { cookieSetPendingDelete = it },
@@ -185,16 +182,15 @@ private fun CookieSetSetting(
     modifier: Modifier = Modifier,
     extraBottomPadding: Dp = 0.dp,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
-
+    val dimens = LocalDimens.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(
-                start = refineryDimens.spacingMedium,
-                top = refineryDimens.spacingMedium,
-                end = refineryDimens.spacingMedium,
-                bottom = refineryDimens.spacingMedium + extraBottomPadding,
+                start = dimens.spacingMedium,
+                top = dimens.spacingMedium,
+                end = dimens.spacingMedium,
+                bottom = dimens.spacingMedium + extraBottomPadding,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -202,14 +198,14 @@ private fun CookieSetSetting(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(end = refineryDimens.spacingMedium),
+                .padding(end = dimens.spacingMedium),
         ) {
             Text(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 text = cookieSet.name,
             )
-            Spacer(modifier = Modifier.height(refineryDimens.spacingXSmall))
+            Spacer(modifier = Modifier.height(dimens.spacingXSmall))
             Text(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
@@ -217,14 +213,14 @@ private fun CookieSetSetting(
             )
         }
         CompositionLocalProvider(
-            LocalMinimumInteractiveComponentSize provides refineryDimens.zero,
+            LocalMinimumInteractiveComponentSize provides dimens.zero,
         ) {
             IconButton(
-                modifier = Modifier.size(refineryDimens.iconSmall + refineryDimens.spacingXSmallAlt),
+                modifier = Modifier.size(dimens.iconSmall + dimens.spacingXSmallAlt),
                 onClick = onDelete,
             ) {
                 Icon(
-                    modifier = Modifier.size(refineryDimens.iconXSmall),
+                    modifier = Modifier.size(dimens.iconXSmall),
                     imageVector = Icons.Filled.Delete,
                     contentDescription = stringResource(R.string.content_description_delete),
                     tint = MaterialTheme.colorScheme.error,
@@ -285,12 +281,11 @@ private fun CookiesContent(
     onImportFile: () -> Unit,
     onRequestDelete: (CookieSetUiData) -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
-
+    val dimens = LocalDimens.current
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = refineryDimens.spacingMediumAlt)
+            .padding(horizontal = dimens.spacingMediumAlt)
             .verticalScroll(rememberScrollState()),
     ) {
         SettingsSection(
@@ -305,12 +300,12 @@ private fun CookiesContent(
             SettingsSectionDivider()
             TextSetting(
                 text = stringResource(R.string.cookies_title_import_file),
-                extraBottomPadding = refineryDimens.spacingXSmall,
+                extraBottomPadding = dimens.spacingXSmall,
                 description = stringResource(R.string.cookies_description_import_file),
                 onClick = onImportFile,
             )
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))
+        Spacer(modifier = Modifier.height(dimens.spacingSmall))
         SettingsSection(
             icon = Icons.Outlined.Cookie,
             title = stringResource(R.string.cookies_section_saved),
@@ -318,7 +313,7 @@ private fun CookiesContent(
             if (cookieSets.isEmpty()) {
                 TextSetting(
                     text = stringResource(R.string.cookies_empty_title),
-                    extraBottomPadding = refineryDimens.spacingXSmall,
+                    extraBottomPadding = dimens.spacingXSmall,
                     description = stringResource(R.string.cookies_empty_description),
                     enabled = false,
                 )
@@ -330,9 +325,9 @@ private fun CookiesContent(
                     CookieSetSetting(
                         cookieSet = cookieSet,
                         extraBottomPadding = if (index == cookieSets.lastIndex) {
-                            refineryDimens.spacingXSmall
+                            dimens.spacingXSmall
                         } else {
-                            refineryDimens.zero
+                            dimens.zero
                         },
                         description = cookieSetDescription(cookieSet),
                         onDelete = { onRequestDelete(cookieSet) },
@@ -340,6 +335,6 @@ private fun CookiesContent(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingMedium))
+        Spacer(modifier = Modifier.height(dimens.spacingMedium))
     }
 }

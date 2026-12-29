@@ -1,4 +1,4 @@
-package org.strigate.refinery.component.settings
+package org.strigate.ferrot.presentation.component.settings
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 @Composable
 fun TextSetting(
@@ -30,7 +30,7 @@ fun TextSetting(
     onLongClick: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     val clickableModifier = if (enabled && (onClick != null || onLongClick != null)) {
         Modifier
             .combinedClickable(
@@ -61,10 +61,10 @@ fun TextSetting(
             .fillMaxWidth()
             .then(clickableModifier)
             .padding(
-                start = refineryDimens.spacingMedium,
-                top = refineryDimens.spacingMedium,
-                end = refineryDimens.spacingMedium,
-                bottom = refineryDimens.spacingMedium + extraBottomPadding,
+                start = dimens.spacingMedium,
+                top = dimens.spacingMedium,
+                end = dimens.spacingMedium,
+                bottom = dimens.spacingMedium + extraBottomPadding,
             ),
     ) {
         Row(
@@ -75,7 +75,7 @@ fun TextSetting(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(end = refineryDimens.spacingLarge),
+                    .padding(end = dimens.spacingLarge),
             ) {
                 Text(
                     style = MaterialTheme.typography.bodyMedium,
@@ -83,7 +83,7 @@ fun TextSetting(
                     text = text,
                 )
                 description?.let {
-                    Spacer(modifier = Modifier.height(refineryDimens.spacingXSmall))
+                    Spacer(modifier = Modifier.height(dimens.spacingXSmall))
                     Text(
                         style = MaterialTheme.typography.bodySmall,
                         color = descriptionColor,

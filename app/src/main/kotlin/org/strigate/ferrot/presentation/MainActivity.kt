@@ -39,11 +39,9 @@ import org.strigate.ferrot.app.di.module.IoDispatcher
 import org.strigate.ferrot.extensions.toast
 import org.strigate.ferrot.helper.InstallHelper
 import org.strigate.ferrot.presentation.local.LocalIoDispatcher
-import org.strigate.ferrot.presentation.theme.Dimens
-import org.strigate.ferrot.presentation.theme.LocalDimens
+import org.strigate.ferrot.presentation.theme.FerrotTheme
 import org.strigate.ferrot.util.UidUtil
 import org.strigate.ferrot.util.isAtLeastTiramisu
-import org.strigate.refinery.theme.RefineryTheme
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -125,9 +123,8 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            RefineryTheme {
+            FerrotTheme {
                 CompositionLocalProvider(
-                    LocalDimens provides Dimens(),
                     LocalIoDispatcher provides ioDispatcher,
                 ) {
                     val navController = rememberNavController()

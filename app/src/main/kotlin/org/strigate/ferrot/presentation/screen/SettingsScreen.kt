@@ -30,19 +30,19 @@ import androidx.navigation.NavController
 import org.strigate.ferrot.R
 import org.strigate.ferrot.presentation.Screen
 import org.strigate.ferrot.presentation.component.BackTopAppBar
+import org.strigate.ferrot.presentation.component.settings.DropdownSetting
+import org.strigate.ferrot.presentation.component.settings.IconAlignedSettingsSectionDivider
+import org.strigate.ferrot.presentation.component.settings.SettingsSection
+import org.strigate.ferrot.presentation.component.settings.SettingsSectionDivider
+import org.strigate.ferrot.presentation.component.settings.SwitchSetting
+import org.strigate.ferrot.presentation.component.settings.TextNavigateSetting
 import org.strigate.ferrot.presentation.component.state.ErrorState
 import org.strigate.ferrot.presentation.component.state.LoadingState
 import org.strigate.ferrot.presentation.model.DownloadSwipeActionUiData
 import org.strigate.ferrot.presentation.model.SettingsUiData
 import org.strigate.ferrot.presentation.state.SettingsUiState
+import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.viewmodel.SettingsViewModel
-import org.strigate.refinery.component.settings.DropdownSetting
-import org.strigate.refinery.component.settings.IconAlignedSettingsSectionDivider
-import org.strigate.refinery.component.settings.SettingsSection
-import org.strigate.refinery.component.settings.SettingsSectionDivider
-import org.strigate.refinery.component.settings.SwitchSetting
-import org.strigate.refinery.component.settings.TextNavigateSetting
-import org.strigate.refinery.theme.LocalRefineryDimens
 
 @Composable
 fun SettingsScreen(
@@ -104,7 +104,7 @@ internal fun SettingsScreenContent(
                 modifier = Modifier.padding(contentPadding),
                 color = MaterialTheme.colorScheme.background,
             ) {
-                when (val state = uiState) {
+                when (uiState) {
                     is SettingsUiState.Loading -> {
                         LoadingState(
                             modifier = Modifier.fillMaxSize(),
@@ -114,7 +114,7 @@ internal fun SettingsScreenContent(
 
                     is SettingsUiState.Data -> {
                         SettingsContent(
-                            data = state.data,
+                            data = uiState.data,
                             onSetWifiOnlyDownloadsEnabled = onSetWifiOnlyDownloadsEnabled,
                             onSetAutomaticDuplicateDownloadDeletionEnabled = onSetAutomaticDuplicateDownloadDeletionEnabled,
                             onSetKeepScreenAwakeEnabled = onSetKeepScreenAwakeEnabled,
@@ -160,11 +160,10 @@ private fun SettingsContent(
     onNavigateToAdvanced: () -> Unit,
     onNavigateToAbout: () -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
-
+    val dimens = LocalDimens.current
     Column(
         modifier = Modifier
-            .padding(horizontal = refineryDimens.spacingMediumAlt)
+            .padding(horizontal = dimens.spacingMediumAlt)
             .verticalScroll(rememberScrollState()),
     ) {
         SettingsSection(
@@ -187,13 +186,13 @@ private fun SettingsContent(
             SettingsSectionDivider()
             SwitchSetting(
                 text = stringResource(R.string.settings_title_keep_screen_awake),
-                extraBottomPadding = refineryDimens.spacingXSmall,
+                extraBottomPadding = dimens.spacingXSmall,
                 description = stringResource(R.string.settings_description_keep_screen_awake),
                 checked = data.keepScreenAwakeEnabled,
                 onCheckedChange = onSetKeepScreenAwakeEnabled,
             )
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))
+        Spacer(modifier = Modifier.height(dimens.spacingSmall))
         SettingsSection(
             icon = Icons.Outlined.Cookie,
             title = stringResource(id = R.string.settings_section_cookies),
@@ -207,24 +206,24 @@ private fun SettingsContent(
             SettingsSectionDivider()
             TextNavigateSetting(
                 text = stringResource(R.string.settings_navigate_title_manage_cookies),
-                extraBottomPadding = refineryDimens.spacingXSmall,
+                extraBottomPadding = dimens.spacingXSmall,
                 description = stringResource(R.string.settings_description_manage_cookies),
             ) {
                 onNavigateToCookies()
             }
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))
+        Spacer(modifier = Modifier.height(dimens.spacingSmall))
         SwipeActionSettings(
             leftSwipeAction = data.leftSwipeAction,
             rightSwipeAction = data.rightSwipeAction,
             onSetLeftSwipeAction = onSetLeftSwipeAction,
             onSetRightSwipeAction = onSetRightSwipeAction,
         )
-        Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))
+        Spacer(modifier = Modifier.height(dimens.spacingSmall))
         SettingsSection {
             TextNavigateSetting(
                 icon = Icons.Outlined.SystemUpdate,
-                extraTopPadding = refineryDimens.spacingXSmall,
+                extraTopPadding = dimens.spacingXSmall,
                 text = stringResource(R.string.settings_navigate_title_updates),
                 onClick = onNavigateToUpdates,
             )
@@ -237,12 +236,12 @@ private fun SettingsContent(
             IconAlignedSettingsSectionDivider()
             TextNavigateSetting(
                 icon = Icons.Outlined.Info,
-                extraBottomPadding = refineryDimens.spacingXSmall,
+                extraBottomPadding = dimens.spacingXSmall,
                 text = stringResource(R.string.settings_navigate_title_about),
                 onClick = onNavigateToAbout,
             )
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingMedium))
+        Spacer(modifier = Modifier.height(dimens.spacingMedium))
     }
 }
 
@@ -253,7 +252,7 @@ private fun SwipeActionSettings(
     onSetLeftSwipeAction: (DownloadSwipeActionUiData) -> Unit,
     onSetRightSwipeAction: (DownloadSwipeActionUiData) -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     SettingsSection(
         icon = Icons.Outlined.SwapHoriz,
         title = stringResource(id = R.string.settings_section_swipe_actions),
@@ -269,7 +268,7 @@ private fun SwipeActionSettings(
         SettingsSectionDivider()
         DropdownSetting(
             text = stringResource(R.string.settings_title_swipe_right),
-            extraBottomPadding = refineryDimens.spacingXSmall,
+            extraBottomPadding = dimens.spacingXSmall,
             description = stringResource(R.string.settings_description_swipe_right),
             selectedOption = rightSwipeAction,
             options = DownloadSwipeActionUiData.entries,

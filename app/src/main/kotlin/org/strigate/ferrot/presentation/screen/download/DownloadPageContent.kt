@@ -60,7 +60,6 @@ import org.strigate.ferrot.presentation.model.DownloadPageUiData
 import org.strigate.ferrot.presentation.model.DownloadStatusUiData
 import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.util.UiFormatter
-import org.strigate.refinery.theme.LocalRefineryDimens
 import java.io.File
 
 @Composable
@@ -79,9 +78,7 @@ internal fun DownloadPageContent(
     onUrlClick: (String) -> Unit,
     onCopyText: (String, String) -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
     val dimens = LocalDimens.current
-
     with(data) {
         LaunchedEffect(id, status, seen, isCurrentPage) {
             if (isCurrentPage && status == DownloadStatusUiData.COMPLETED && !seen) {
@@ -202,7 +199,7 @@ internal fun DownloadPageContent(
             }
             Spacer(modifier = Modifier.height(dimens.spacingSmall))
             HorizontalDivider(
-                thickness = refineryDimens.divider,
+                thickness = dimens.divider,
             )
             Spacer(modifier = Modifier.height(dimens.spacingSmall))
             Column {
