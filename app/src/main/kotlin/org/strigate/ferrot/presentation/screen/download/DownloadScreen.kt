@@ -42,15 +42,15 @@ import org.strigate.ferrot.helper.PlayHelper
 import org.strigate.ferrot.helper.SaveHelper
 import org.strigate.ferrot.helper.ShareHelper
 import org.strigate.ferrot.presentation.Screen
-import org.strigate.ferrot.presentation.component.ConfirmDialog
+import org.strigate.ferrot.presentation.component.dialog.ConfirmDialog
 import org.strigate.ferrot.presentation.component.state.ErrorState
 import org.strigate.ferrot.presentation.component.state.LoadingState
 import org.strigate.ferrot.presentation.event.DownloadEvent
 import org.strigate.ferrot.presentation.model.DownloadPageUiData
 import org.strigate.ferrot.presentation.state.DownloadUiState
+import org.strigate.ferrot.presentation.theme.FerrotTopAppBarDefaults
 import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.viewmodel.DownloadViewModel
-import org.strigate.refinery.theme.RefineryTopAppBarDefaults
 
 @Composable
 fun DownloadScreen(
@@ -199,11 +199,10 @@ internal fun DownloadScreenContent(
             title = stringResource(R.string.confirm_dialog_delete_download_title),
             message = stringResource(R.string.confirm_dialog_delete_download_description),
             positiveButtonText = stringResource(R.string.yes),
-            isDestructive = true,
-            onPositiveClick = onDeleteConfirmed,
             negativeButtonText = stringResource(R.string.no),
-            onNegativeClick = onDeleteDismissed,
+            onPositiveClick = onDeleteConfirmed,
             onDismissRequest = onDeleteDismissed,
+            isDestructive = true,
         )
     }
 
@@ -211,7 +210,7 @@ internal fun DownloadScreenContent(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                colors = RefineryTopAppBarDefaults.colors(),
+                colors = FerrotTopAppBarDefaults.colors(),
                 navigationIcon = {
                     IconButton(
                         onClick = {
@@ -278,7 +277,7 @@ internal fun DownloadScreenContent(
         },
         content = { contentPadding ->
             val dimens = LocalDimens.current
-            when (val uiState = state.uiState) {
+            when (state.uiState) {
                 is DownloadUiState.Loading -> {
                     LoadingState(
                         modifier = modifier
@@ -295,7 +294,7 @@ internal fun DownloadScreenContent(
                         modifier = modifier
                             .padding(contentPadding)
                             .fillMaxSize(),
-                        data = uiState.data,
+                        data = state.uiState.data,
                         pageDataForId = pageDataForId,
                         selectedId = state.selectedId,
                         selectedMedia = state.selectedMedia,

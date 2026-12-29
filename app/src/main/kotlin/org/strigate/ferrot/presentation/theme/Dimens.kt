@@ -25,6 +25,7 @@ data class Dimens(
     val dialogHorizontalPadding: Dp = 20.dp,
 
     val iconXXSmall: Dp = 16.dp,
+    val iconXSmallAlt: Dp = 20.dp,
     val iconXSmall: Dp = 24.dp,
     val iconSmall: Dp = 32.dp,
     val iconMedium: Dp = 48.dp,
@@ -35,6 +36,11 @@ data class Dimens(
     val radiusSmall: Dp = 4.dp,
     val radiusMedium: Dp = 8.dp,
     val radiusLarge: Dp = 16.dp,
+    val radiusXLarge: Dp = 32.dp,
+    val radiusPill: Dp = 999.dp,
+
+    val dividerThin: Dp = Dp.Hairline,
+    val divider: Dp = 1.dp,
 
     val tonalElevationLow: Dp = 1.dp,
     val tonalElevation: Dp = 2.dp,

@@ -26,18 +26,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.strigate.ferrot.R
 import org.strigate.ferrot.extensions.toast
 import org.strigate.ferrot.presentation.component.BackTopAppBar
+import org.strigate.ferrot.presentation.component.settings.SettingsSection
+import org.strigate.ferrot.presentation.component.settings.SettingsSectionDivider
+import org.strigate.ferrot.presentation.component.settings.SwitchSetting
+import org.strigate.ferrot.presentation.component.settings.TextSetting
 import org.strigate.ferrot.presentation.component.state.ErrorState
 import org.strigate.ferrot.presentation.component.state.LoadingState
 import org.strigate.ferrot.presentation.event.UpdatesEvent
 import org.strigate.ferrot.presentation.model.UpdatesUiData
 import org.strigate.ferrot.presentation.state.UpdatesUiState
+import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.util.UiFormatter
 import org.strigate.ferrot.presentation.viewmodel.UpdatesViewModel
-import org.strigate.refinery.component.settings.SettingsSection
-import org.strigate.refinery.component.settings.SettingsSectionDivider
-import org.strigate.refinery.component.settings.SwitchSetting
-import org.strigate.refinery.component.settings.TextSetting
-import org.strigate.refinery.theme.LocalRefineryDimens
 
 @Composable
 fun UpdatesScreen(
@@ -98,7 +98,7 @@ internal fun UpdatesScreenContent(
                     .padding(contentPadding),
                 color = MaterialTheme.colorScheme.background,
             ) {
-                when (val state = uiState) {
+                when (uiState) {
                     is UpdatesUiState.Loading -> {
                         LoadingState(
                             modifier = Modifier.fillMaxSize(),
@@ -108,7 +108,7 @@ internal fun UpdatesScreenContent(
 
                     is UpdatesUiState.Data -> {
                         UpdatesContent(
-                            data = state.data,
+                            data = uiState.data,
                             onSetAutomaticAppUpdatesEnabled = onSetAutomaticAppUpdatesEnabled,
                             onCheckForAvailableUpdate = onCheckForAvailableUpdate,
                             onSetAutomaticDependencyUpdatesEnabled = onSetAutomaticDependencyUpdatesEnabled,
@@ -142,13 +142,13 @@ private fun UpdatesContent(
     onSetAutomaticDependencyUpdatesEnabled: (Boolean) -> Unit,
     onCheckForDependencyUpdates: () -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
     val context = LocalContext.current
+    val dimens = LocalDimens.current
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = refineryDimens.spacingMediumAlt)
+            .padding(horizontal = dimens.spacingMediumAlt)
             .verticalScroll(rememberScrollState()),
     ) {
         SettingsSection(
@@ -171,14 +171,14 @@ private fun UpdatesContent(
             SettingsSectionDivider()
             TextSetting(
                 text = stringResource(R.string.settings_title_last_checked),
-                extraBottomPadding = refineryDimens.spacingXSmall,
+                extraBottomPadding = dimens.spacingXSmall,
                 description = UiFormatter.formatLastCheckedTime(
                     context,
                     data.info.lastAvailableUpdateCheckMillis,
                 ),
             )
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))
+        Spacer(modifier = Modifier.height(dimens.spacingSmall))
         SettingsSection(
             icon = Icons.Outlined.Extension,
             title = stringResource(R.string.settings_section_dependencies),
@@ -199,13 +199,13 @@ private fun UpdatesContent(
             SettingsSectionDivider()
             TextSetting(
                 text = stringResource(R.string.settings_title_last_checked),
-                extraBottomPadding = refineryDimens.spacingXSmall,
+                extraBottomPadding = dimens.spacingXSmall,
                 description = UiFormatter.formatLastCheckedTime(
                     context,
                     data.info.lastDependencyUpdateCheckMillis,
                 ),
             )
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingSmall))
+        Spacer(modifier = Modifier.height(dimens.spacingSmall))
     }
 }

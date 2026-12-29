@@ -8,7 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 @Composable
 fun DownloadProgressBar(
@@ -17,7 +17,7 @@ fun DownloadProgressBar(
     progress: Float?,
     forcePrimary: Boolean = false,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     val barColor = when {
         forcePrimary -> MaterialTheme.colorScheme.primary
         running -> MaterialTheme.colorScheme.primary
@@ -27,7 +27,7 @@ fun DownloadProgressBar(
         LinearProgressIndicator(
             modifier = modifier
                 .fillMaxWidth()
-                .height(refineryDimens.spacingXSmall),
+                .height(dimens.spacingXSmall),
             color = barColor,
             trackColor = MaterialTheme.colorScheme.surfaceContainer,
         )
@@ -44,7 +44,7 @@ fun DownloadProgressBar(
             },
             modifier = modifier
                 .fillMaxWidth()
-                .height(refineryDimens.spacingXSmall),
+                .height(dimens.spacingXSmall),
             color = barColor,
             trackColor = MaterialTheme.colorScheme.surfaceContainer,
         )

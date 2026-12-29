@@ -222,10 +222,7 @@ tasks.configureEach {
         mustRunAfter("clean")
     }
     if (isReleaseTask) {
-        mustRunAfter(
-            ":app:testDebugUnitTest",
-            ":refinery:testDebugUnitTest",
-        )
+        mustRunAfter(":app:testDebugUnitTest")
     }
 }
 
@@ -238,14 +235,13 @@ tasks.register("buildReleaseArtifacts", ReleaseArtifactsTask::class.java) {
 
     group = "distribution"
     description = buildString {
-        append("Cleans the build, runs debug unit tests in all modules, ")
+        append("Cleans the build, runs debug unit tests, ")
         append("builds release APK and AAB and collects ")
         append("them into one directory.")
     }
     dependsOn(
         "clean",
         ":app:testDebugUnitTest",
-        ":refinery:testDebugUnitTest",
         "assembleRelease",
         "bundleRelease",
     )
@@ -279,8 +275,6 @@ tasks.register("buildReleaseArtifacts", ReleaseArtifactsTask::class.java) {
 }
 
 dependencies {
-    // Modules
-    implementation(project(":refinery"))
     // Android
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.startup.runtime)

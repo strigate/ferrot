@@ -1,4 +1,4 @@
-package org.strigate.ferrot.presentation.component
+package org.strigate.ferrot.presentation.screen.about
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import org.strigate.ferrot.R
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 import java.util.Calendar
 
 @Composable
@@ -25,13 +25,13 @@ fun Copyright(
     modifier: Modifier = Modifier,
     onLogoClick: (() -> Unit)? = null,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Spacer(modifier = Modifier.height(refineryDimens.spacingLarge))
+        Spacer(modifier = Modifier.height(dimens.spacingLarge))
         Surface(
             onClick = {
                 onLogoClick?.invoke()
@@ -45,15 +45,15 @@ fun Copyright(
             Column(
                 modifier = Modifier
                     .padding(
-                        start = refineryDimens.spacingLarge,
-                        top = refineryDimens.spacingMedium,
-                        end = refineryDimens.spacingLarge,
-                        bottom = refineryDimens.spacingLarge,
+                        start = dimens.spacingLarge,
+                        top = dimens.spacingMedium,
+                        end = dimens.spacingLarge,
+                        bottom = dimens.spacingLarge,
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(
-                    modifier = Modifier.height(refineryDimens.iconLarge),
+                    modifier = Modifier.height(dimens.iconLarge),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(
                         alpha = 0.8f,
                     ),
@@ -74,6 +74,6 @@ fun Copyright(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingLarge))
+        Spacer(modifier = Modifier.height(dimens.spacingLarge))
     }
 }

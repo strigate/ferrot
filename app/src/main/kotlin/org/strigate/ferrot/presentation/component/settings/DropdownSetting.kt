@@ -1,4 +1,4 @@
-package org.strigate.refinery.component.settings
+package org.strigate.ferrot.presentation.component.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -30,7 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 @Composable
 fun <T> DropdownSetting(
@@ -43,7 +43,7 @@ fun <T> DropdownSetting(
     extraBottomPadding: Dp = 0.dp,
     onOptionSelected: (T) -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     val chipColor = MaterialTheme.colorScheme.surfaceContainer
     val chipTextColor = MaterialTheme.colorScheme.onSurface
 
@@ -64,10 +64,10 @@ fun <T> DropdownSetting(
                     },
                 )
                 .padding(
-                    start = refineryDimens.spacingMedium,
-                    top = refineryDimens.spacingMedium,
-                    end = refineryDimens.spacingMedium,
-                    bottom = refineryDimens.spacingMedium + extraBottomPadding,
+                    start = dimens.spacingMedium,
+                    top = dimens.spacingMedium,
+                    end = dimens.spacingMedium,
+                    bottom = dimens.spacingMedium + extraBottomPadding,
                 ),
         ) {
             Row(
@@ -78,7 +78,7 @@ fun <T> DropdownSetting(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = refineryDimens.spacingLarge),
+                        .padding(end = dimens.spacingLarge),
                 ) {
                     Text(
                         style = MaterialTheme.typography.bodyMedium,
@@ -86,7 +86,7 @@ fun <T> DropdownSetting(
                         text = text,
                     )
                     description?.let { currentDescription ->
-                        Spacer(modifier = Modifier.height(refineryDimens.spacingXSmall))
+                        Spacer(modifier = Modifier.height(dimens.spacingXSmall))
                         Text(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
@@ -103,13 +103,13 @@ fun <T> DropdownSetting(
                     ) {
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(refineryDimens.radiusPill))
+                                .clip(RoundedCornerShape(dimens.radiusPill))
                                 .background(chipColor)
                                 .padding(
-                                    start = refineryDimens.spacingMediumAlt,
-                                    end = refineryDimens.spacingSmall,
-                                    top = refineryDimens.spacingXSmallAlt,
-                                    bottom = refineryDimens.spacingXSmallAlt,
+                                    start = dimens.spacingMediumAlt,
+                                    end = dimens.spacingSmall,
+                                    top = dimens.spacingXSmallAlt,
+                                    bottom = dimens.spacingXSmallAlt,
                                 ),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -120,8 +120,8 @@ fun <T> DropdownSetting(
                             )
                             Icon(
                                 modifier = Modifier
-                                    .padding(start = refineryDimens.spacingXSmall)
-                                    .size(refineryDimens.iconXSmallAlt),
+                                    .padding(start = dimens.spacingXSmall)
+                                    .size(dimens.iconXSmallAlt),
                                 imageVector = Icons.Filled.ArrowDropDown,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 contentDescription = null,
@@ -142,8 +142,8 @@ fun <T> DropdownSetting(
                                 )
                             },
                             offset = DpOffset(
-                                x = refineryDimens.zero,
-                                y = refineryDimens.spacingXSmall
+                                x = dimens.zero,
+                                y = dimens.spacingXSmall,
                             ),
                         )
                     }

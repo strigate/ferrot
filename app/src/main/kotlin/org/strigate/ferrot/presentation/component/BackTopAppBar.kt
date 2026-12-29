@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.strigate.ferrot.R
-import org.strigate.refinery.theme.RefineryTopAppBarDefaults
+import org.strigate.ferrot.presentation.theme.FerrotTopAppBarDefaults
 
 @Composable
 internal fun BackTopAppBar(
@@ -20,7 +20,7 @@ internal fun BackTopAppBar(
 ) {
     TopAppBar(
         modifier = modifier,
-        colors = RefineryTopAppBarDefaults.colors(),
+        colors = FerrotTopAppBarDefaults.colors(),
         title = { Text(text = title) },
         navigationIcon = {
             IconButton(onClick = onBackClick) {

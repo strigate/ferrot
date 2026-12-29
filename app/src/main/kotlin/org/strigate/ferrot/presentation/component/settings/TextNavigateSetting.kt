@@ -1,4 +1,4 @@
-package org.strigate.refinery.component.settings
+package org.strigate.ferrot.presentation.component.settings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 @Composable
 fun TextNavigateSetting(
@@ -36,7 +36,7 @@ fun TextNavigateSetting(
     extraBottomPadding: Dp = 0.dp,
     onClick: () -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -46,27 +46,27 @@ fun TextNavigateSetting(
                 onClick = onClick,
             )
             .padding(
-                start = refineryDimens.spacingMedium,
-                top = refineryDimens.spacingMedium + refineryDimens.spacingXXSmall + extraTopPadding,
-                end = refineryDimens.spacingMedium,
-                bottom = refineryDimens.spacingMedium + refineryDimens.spacingXXSmall + extraBottomPadding,
+                start = dimens.spacingMedium,
+                top = dimens.spacingMedium + dimens.spacingXXSmall + extraTopPadding,
+                end = dimens.spacingMedium,
+                bottom = dimens.spacingMedium + dimens.spacingXXSmall + extraBottomPadding,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         if (icon != null) {
             Icon(
-                modifier = Modifier.size(refineryDimens.iconXSmallAlt),
+                modifier = Modifier.size(dimens.iconXSmallAlt),
                 imageVector = icon,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 contentDescription = null,
             )
-            Spacer(modifier = Modifier.width(refineryDimens.spacingMediumAlt))
+            Spacer(modifier = Modifier.width(dimens.spacingMediumAlt))
         }
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(end = refineryDimens.spacingLarge),
+                .padding(end = dimens.spacingLarge),
         ) {
             Text(
                 style = MaterialTheme.typography.titleMedium,
@@ -74,7 +74,7 @@ fun TextNavigateSetting(
                 text = text,
             )
             description?.let { currentDescription ->
-                Spacer(modifier = Modifier.height(refineryDimens.spacingXSmall))
+                Spacer(modifier = Modifier.height(dimens.spacingXSmall))
                 Text(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
@@ -83,7 +83,7 @@ fun TextNavigateSetting(
             }
         }
         Icon(
-            modifier = Modifier.size(refineryDimens.iconXSmallAlt),
+            modifier = Modifier.size(dimens.iconXSmallAlt),
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             contentDescription = null,

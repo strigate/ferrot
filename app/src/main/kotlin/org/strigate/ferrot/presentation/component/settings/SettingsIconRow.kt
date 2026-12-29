@@ -1,4 +1,4 @@
-package org.strigate.refinery.component.settings
+package org.strigate.ferrot.presentation.component.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
-import org.strigate.refinery.theme.LocalRefineryDimens
+import org.strigate.ferrot.presentation.theme.LocalDimens
 
 data class SettingsIconRowItem(
     val painter: Painter,
@@ -25,26 +25,26 @@ fun SettingsIconRow(
     items: List<SettingsIconRowItem>,
     modifier: Modifier = Modifier,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(
-                horizontal = refineryDimens.spacingSmallAlt,
-                vertical = refineryDimens.spacingSmall,
+                horizontal = dimens.spacingSmallAlt,
+                vertical = dimens.spacingSmall,
             ),
-        horizontalArrangement = Arrangement.spacedBy(refineryDimens.zero),
+        horizontalArrangement = Arrangement.spacedBy(dimens.zero),
     ) {
         CompositionLocalProvider(
-            LocalMinimumInteractiveComponentSize provides refineryDimens.zero,
+            LocalMinimumInteractiveComponentSize provides dimens.zero,
         ) {
             items.forEach { item ->
                 IconButton(
-                    modifier = Modifier.size(refineryDimens.iconSmall + refineryDimens.spacingXSmallAlt),
+                    modifier = Modifier.size(dimens.iconSmall + dimens.spacingXSmallAlt),
                     onClick = item.onClick,
                 ) {
                     Icon(
-                        modifier = Modifier.size(refineryDimens.iconXSmall),
+                        modifier = Modifier.size(dimens.iconXSmall),
                         painter = item.painter,
                         contentDescription = item.contentDescription,
                     )

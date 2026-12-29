@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,9 +32,8 @@ import androidx.compose.ui.unit.dp
 import org.strigate.ferrot.R
 import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
 import org.strigate.ferrot.helper.SaveHelper
-import org.strigate.ferrot.presentation.component.ActionDialog
+import org.strigate.ferrot.presentation.component.dialog.ConfirmDialog
 import org.strigate.ferrot.presentation.theme.LocalDimens
-import org.strigate.ferrot.presentation.theme.TextStyles
 
 @Composable
 internal fun SaveSelectedDialog(
@@ -46,49 +44,31 @@ internal fun SaveSelectedDialog(
     val dimens = LocalDimens.current
     var selection by rememberSaveable { mutableStateOf(SaveDownloadsMediaType.VIDEO) }
 
-    ActionDialog(
+    ConfirmDialog(
+        title = stringResource(R.string.save),
+        message = stringResource(
+            R.string.save_selected_dialog_description,
+            SaveHelper.relativePath,
+        ),
+        positiveButtonText = stringResource(R.string.save),
+        negativeButtonText = stringResource(R.string.cancel),
+        onPositiveClick = { onSave(selection) },
         onDismissRequest = onDismissRequest,
-        title = {
-            Text(
-                text = stringResource(R.string.save),
-                style = TextStyles.dialogTitle(),
-            )
-        },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(dimens.spacingMedium),
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.save_selected_dialog_description,
-                        SaveHelper.relativePath,
-                    ),
+        confirmEnabled = enabled,
+    ) {
+        Column(
+            modifier = Modifier.selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(dimens.spacingSmall),
+        ) {
+            SaveDownloadsMediaType.entries.forEach { type ->
+                SaveSelectedOption(
+                    type = type,
+                    selected = selection == type,
+                    onClick = { selection = type },
                 )
-                Column(
-                    modifier = Modifier.selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(dimens.spacingSmall),
-                ) {
-                    SaveDownloadsMediaType.entries.forEach { type ->
-                        SaveSelectedOption(
-                            type = type,
-                            selected = selection == type,
-                            onClick = { selection = type },
-                        )
-                    }
-                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(R.string.cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(selection) }, enabled = enabled) {
-                Text(text = stringResource(R.string.save))
-            }
-        },
-    )
+        }
+    }
 }
 
 @Composable

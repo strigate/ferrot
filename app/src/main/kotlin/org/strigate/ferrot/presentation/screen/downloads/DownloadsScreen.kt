@@ -57,7 +57,6 @@ import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
 import org.strigate.ferrot.domain.model.SaveDownloadsState
 import org.strigate.ferrot.helper.InstallHelper
 import org.strigate.ferrot.presentation.Screen
-import org.strigate.ferrot.presentation.component.AvailableUpdateBanner
 import org.strigate.ferrot.presentation.component.state.ErrorState
 import org.strigate.ferrot.presentation.component.state.LoadingState
 import org.strigate.ferrot.presentation.event.DownloadsEvent

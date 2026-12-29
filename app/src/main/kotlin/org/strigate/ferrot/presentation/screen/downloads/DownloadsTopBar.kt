@@ -49,10 +49,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import org.strigate.ferrot.R
+import org.strigate.ferrot.presentation.theme.FerrotTopAppBarDefaults
 import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.theme.TextStyles
 import org.strigate.ferrot.presentation.transitions.Transitions
-import org.strigate.refinery.theme.RefineryTopAppBarDefaults
 
 @Composable
 internal fun DownloadsDefaultTopBar(
@@ -81,7 +81,7 @@ internal fun DownloadsDefaultTopBar(
     var menuExpanded by remember { mutableStateOf(false) }
 
     TopAppBar(
-        colors = RefineryTopAppBarDefaults.colors(),
+        colors = FerrotTopAppBarDefaults.colors(),
         navigationIcon = {
             if (isArchived) {
                 IconButton(onClick = onNavigateBack) {
@@ -307,7 +307,7 @@ internal fun DownloadsSelectionTopBar(
     var menuExpanded by remember { mutableStateOf(false) }
 
     TopAppBar(
-        colors = RefineryTopAppBarDefaults.colors(),
+        colors = FerrotTopAppBarDefaults.colors(),
         navigationIcon = {
             IconButton(onClick = onClearSelection) {
                 Icon(
