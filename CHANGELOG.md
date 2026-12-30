@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Consolidated Refinery UI components into the app and refined dialogs, settings and selection actions
 - Relocated the local database and extracted cookie file storage behind an interface
-- Updated Core KTX, Activity Compose and test dependencies and expanded migration and workflow coverage
+- Updated Core KTX, Activity Compose, Byte Buddy and test dependencies and expanded migration and workflow coverage
 
 ### Fixed
 - Prevented duplicate downloads from repeated share events
