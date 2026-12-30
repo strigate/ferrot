@@ -4,23 +4,21 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.strigate.ferrot.R
 import org.strigate.ferrot.app.Constants.LOG_TAG
+import org.strigate.ferrot.app.Constants.Work.Name.KEY_MEDIA_TYPE
 import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_SAVE_DOWNLOADS
+import org.strigate.ferrot.app.Constants.Work.Tag.SAVE_DOWNLOAD_PREFIX
 import org.strigate.ferrot.app.ForegroundCoroutineWorker
 import org.strigate.ferrot.app.NotificationService
 import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
 import org.strigate.ferrot.domain.usecase.download.GetCompletedMediaFilePathsUseCase
 import org.strigate.ferrot.helper.SaveHelper
-import org.strigate.ferrot.util.setExpeditedIfAllowed
 
 class SaveDownloadsWorker(
     appContext: Context,
@@ -30,23 +28,22 @@ class SaveDownloadsWorker(
     private val getCompletedMediaFilePathsUseCase: GetCompletedMediaFilePathsUseCase,
 ) : ForegroundCoroutineWorker(appContext, workerParameters) {
     override suspend fun doWork(): Result = withContext(ioDispatcher) {
-        val tag = "SaveDownloads:"
         val mediaTypeName = inputData.getString(KEY_MEDIA_TYPE)
         val mediaType = SaveDownloadsMediaType.entries.firstOrNull { it.name == mediaTypeName }
         if (mediaType == null) {
-            Log.w(LOG_TAG, "$tag Invalid media type")
+            Log.w(LOG_TAG, "$TAG Invalid media type")
             return@withContext Result.failure()
         }
         val downloadIds = tags
-            .filter { it.startsWith(DOWNLOAD_TAG_PREFIX) }
-            .mapNotNullTo(mutableSetOf()) { it.removePrefix(DOWNLOAD_TAG_PREFIX).toLongOrNull() }
+            .filter { it.startsWith(SAVE_DOWNLOAD_PREFIX) }
+            .mapNotNullTo(mutableSetOf()) { it.removePrefix(SAVE_DOWNLOAD_PREFIX).toLongOrNull() }
 
         if (downloadIds.isEmpty()) {
-            Log.w(LOG_TAG, "$tag No download IDs provided")
+            Log.w(LOG_TAG, "$TAG No download IDs provided")
             return@withContext Result.failure()
         }
 
-        Log.d(LOG_TAG, "$tag Starting save: downloads=${downloadIds.size} mediaType=$mediaType")
+        Log.d(LOG_TAG, "$TAG Starting save: downloads=${downloadIds.size} mediaType=$mediaType")
 
         val context = applicationContext
         val actions = listOf(
@@ -107,7 +104,7 @@ class SaveDownloadsWorker(
             ).joinToString("\n")
 
             val message = buildString {
-                append("$tag Finished save: saved=${counts.saved} ")
+                append("$TAG Finished save: saved=${counts.saved} ")
                 append("skipped=${counts.alreadySaved} failed=${counts.failed}")
             }
             Log.d(LOG_TAG, message)
@@ -117,10 +114,10 @@ class SaveDownloadsWorker(
             )
             if (paths.isNotEmpty() && counts.failed == 0) Result.success() else Result.failure()
         } catch (exception: CancellationException) {
-            Log.d(LOG_TAG, "$tag Cancelled")
+            Log.d(LOG_TAG, "$TAG Cancelled save")
             throw exception
         } catch (exception: Exception) {
-            Log.w(LOG_TAG, "$tag Failed to save downloads", exception)
+            Log.w(LOG_TAG, "$TAG Failed to save downloads", exception)
             notifyResult(context.getString(R.string.notification_title_save_failed))
             Result.failure()
         }
@@ -135,31 +132,7 @@ class SaveDownloadsWorker(
     }
 
     companion object {
+        private const val TAG = "SaveDownloads:"
         private const val PROGRESS_INTERVAL_MILLIS = 500L
-        private const val KEY_MEDIA_TYPE = "key_media_type"
-        private const val DOWNLOAD_TAG_PREFIX = "save_download_"
-
-        fun enqueueOneTimeKeep(
-            context: Context,
-            downloadIds: Collection<Long>,
-            mediaType: SaveDownloadsMediaType,
-        ): String? {
-            if (downloadIds.isEmpty()) return null
-
-            val request = OneTimeWorkRequestBuilder<SaveDownloadsWorker>()
-                .setInputData(workDataOf(KEY_MEDIA_TYPE to mediaType.name))
-                .apply {
-                    downloadIds.forEach { addTag("$DOWNLOAD_TAG_PREFIX$it") }
-                }
-                .setExpeditedIfAllowed()
-                .build()
-
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                ONETIME_SAVE_DOWNLOADS,
-                ExistingWorkPolicy.KEEP,
-                request,
-            )
-            return request.id.toString()
-        }
     }
 }

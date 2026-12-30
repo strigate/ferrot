@@ -25,8 +25,7 @@ class DeleteAllDuplicateDownloadsWorker(
     private val deleteDownloadAndRelatedCombinedUseCase: DeleteDownloadAndRelatedCombinedUseCase,
 ) : CoroutineWorker(appContext, workerParameters) {
     override suspend fun doWork(): Result = withContext(ioDispatcher) {
-        val tag = "DeleteAllDuplicateDownloads:"
-        Log.d(LOG_TAG, "$tag Starting duplicate scan")
+        Log.d(LOG_TAG, "$TAG Starting duplicate scan")
 
         val downloads = runCatching {
             downloadUseCase
@@ -37,7 +36,7 @@ class DeleteAllDuplicateDownloadsWorker(
 
         }.getOrElse {
             if (it is CancellationException) throw it
-            Log.w(LOG_TAG, "$tag Failed to load downloads", it)
+            Log.w(LOG_TAG, "$TAG Failed to load downloads", it)
             return@withContext Result.failure()
         }
         val completedDownloadIds = downloads.map { it.id }.toSet()
@@ -94,7 +93,7 @@ class DeleteAllDuplicateDownloadsWorker(
         }
 
         val message = buildString {
-            append("$tag Finished duplicate scan: ")
+            append("$TAG Finished duplicate scan: ")
             append("deleted=$deletedCount failed=$failedDeleteCount")
         }
         Log.d(LOG_TAG, message)
@@ -139,7 +138,7 @@ class DeleteAllDuplicateDownloadsWorker(
                     } else {
                         failedDeleteCount++
                         val message = buildString {
-                            append("DeleteAllDuplicateDownloads: Failed to fully delete duplicate by ")
+                            append("$TAG Failed to fully delete duplicate by ")
                             append("$matchType ")
                             append("downloadId=$deleteId")
                         }
@@ -149,7 +148,7 @@ class DeleteAllDuplicateDownloadsWorker(
                     if (it is CancellationException) throw it
                     failedDeleteCount++
                     val message = buildString {
-                        append("DeleteAllDuplicateDownloads: Failed to delete duplicate by ")
+                        append("$TAG Failed to delete duplicate by ")
                         append("$matchType ")
                         append("downloadId=$deleteId")
                     }
@@ -167,4 +166,8 @@ class DeleteAllDuplicateDownloadsWorker(
         val deletedCount: Int = 0,
         val failedDeleteCount: Int = 0,
     )
+
+    companion object {
+        private const val TAG = "DeleteAllDuplicateDownloads:"
+    }
 }

@@ -36,6 +36,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_SAVE_DOWNLOADS
 import org.strigate.ferrot.app.NotificationService
+import org.strigate.ferrot.data.work.DownloadWorkSchedulerImpl
 import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
 import org.strigate.ferrot.domain.usecase.download.GetCompletedMediaFilePathsUseCase
 import org.strigate.ferrot.test.MainDispatcherRule
@@ -78,7 +79,8 @@ class SaveDownloadsWorkerTest {
         workManagerStatic = mockStatic(WorkManagerImpl::class.java)
         workManagerStatic.`when`<WorkManagerImpl> {
             WorkManagerImpl.getInstance(context)
-        }.thenReturn(workManager)
+        }
+            .thenReturn(workManager)
         `when`(parameters.foregroundUpdater)
             .thenReturn(foregroundUpdater)
     }
@@ -86,13 +88,15 @@ class SaveDownloadsWorkerTest {
     @Test
     fun doWork_restoresLargeBatchAndReportsFailedFiles() = runTest {
         val ids = (1L..2000L).toSet()
-        SaveDownloadsWorker.enqueueOneTimeKeep(context, ids, SaveDownloadsMediaType.BOTH)
+        DownloadWorkSchedulerImpl(appContext = context)
+            .requestSaveDownloads(ids, SaveDownloadsMediaType.BOTH)
         val captor = ArgumentCaptor.forClass(OneTimeWorkRequest::class.java)
-        verify(workManager).enqueueUniqueWork(
-            eq(ONETIME_SAVE_DOWNLOADS) ?: ONETIME_SAVE_DOWNLOADS,
-            eq(ExistingWorkPolicy.KEEP) ?: ExistingWorkPolicy.KEEP,
-            captor.capture() ?: requestPlaceholder,
-        )
+        verify(workManager)
+            .enqueueUniqueWork(
+                eq(ONETIME_SAVE_DOWNLOADS) ?: ONETIME_SAVE_DOWNLOADS,
+                eq(ExistingWorkPolicy.KEEP) ?: ExistingWorkPolicy.KEEP,
+                captor.capture() ?: requestPlaceholder,
+            )
         val request = captor.value
         `when`(parameters.id)
             .thenReturn(request.id)
@@ -130,7 +134,7 @@ class SaveDownloadsWorkerTest {
         assertTrue(result is ListenableWorker.Result.Failure)
         assertEquals(
             "Saved 0 of 2",
-            notifications.last().extras.getString(Notification.EXTRA_TITLE)
+            notifications.last().extras.getString(Notification.EXTRA_TITLE),
         )
         assertEquals(cancel, notifications.last().actions.single().actionIntent)
         verify(notificationService)

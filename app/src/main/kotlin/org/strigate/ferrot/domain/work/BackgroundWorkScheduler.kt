@@ -8,4 +8,6 @@ interface BackgroundWorkScheduler {
     suspend fun requestInitialDependencyUpdateCheck()
     fun configureAutomaticDuplicateDownloadDeletion(enabled: Boolean)
     fun enqueueDuplicateDownloadDeletion()
+    fun enqueuePeriodicOrphanDownloadFilesCleanup()
+    fun enqueueDebouncedOrphanDownloadFilesCleanup()
 }

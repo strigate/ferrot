@@ -14,15 +14,18 @@ import androidx.work.await
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.strigate.ferrot.app.Constants
 import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_DELETE_DUPLICATE_DOWNLOADS
+import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_DELETE_ORPHAN_DOWNLOAD_FILES
 import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_DOWNLOAD_AVAILABLE_UPDATE
 import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_UPDATE_DEPENDENCIES
 import org.strigate.ferrot.app.Constants.Work.Name.PERIODIC_DELETE_DUPLICATE_DOWNLOADS
+import org.strigate.ferrot.app.Constants.Work.Name.PERIODIC_DELETE_ORPHAN_DOWNLOADS
 import org.strigate.ferrot.app.Constants.Work.Name.PERIODIC_DOWNLOAD_AVAILABLE_UPDATE
 import org.strigate.ferrot.app.Constants.Work.Name.PERIODIC_UPDATE_DEPENDENCIES
 import org.strigate.ferrot.domain.work.BackgroundWorkScheduler
 import org.strigate.ferrot.util.calculateDailyInitialDelayMillis
 import org.strigate.ferrot.util.setExpeditedIfAllowed
 import org.strigate.ferrot.work.DeleteAllDuplicateDownloadsWorker
+import org.strigate.ferrot.work.DeleteAllOrphanDownloadFilesWorker
 import org.strigate.ferrot.work.DownloadAvailableUpdateWorker
 import org.strigate.ferrot.work.UpdateDependenciesWorker
 import java.util.concurrent.TimeUnit
@@ -98,6 +101,45 @@ class BackgroundWorkSchedulerImpl @Inject constructor(
 
         WorkManager.getInstance(appContext).enqueueUniqueWork(
             ONETIME_DELETE_DUPLICATE_DOWNLOADS,
+            ExistingWorkPolicy.REPLACE,
+            oneTimeWorkRequest,
+        )
+    }
+
+    override fun enqueuePeriodicOrphanDownloadFilesCleanup() {
+        val initialDelayMillis = calculateDailyInitialDelayMillis(targetHour = 4)
+        val periodicWorkRequest = PeriodicWorkRequestBuilder<DeleteAllOrphanDownloadFilesWorker>(
+            repeatInterval = 1,
+            repeatIntervalTimeUnit = TimeUnit.DAYS,
+            flexTimeInterval = 1,
+            flexTimeIntervalUnit = TimeUnit.HOURS,
+        )
+            .setInitialDelay(initialDelayMillis, TimeUnit.MILLISECONDS)
+            .build()
+
+        WorkManager.getInstance(appContext).enqueueUniquePeriodicWork(
+            PERIODIC_DELETE_ORPHAN_DOWNLOADS,
+            ExistingPeriodicWorkPolicy.KEEP,
+            periodicWorkRequest,
+        )
+    }
+
+    override fun enqueueDebouncedOrphanDownloadFilesCleanup() {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
+            .setRequiresCharging(false)
+            .setRequiresBatteryNotLow(false)
+            .setRequiresStorageNotLow(false)
+            .build()
+
+        val oneTimeWorkRequest = OneTimeWorkRequestBuilder<DeleteAllOrphanDownloadFilesWorker>()
+            .setConstraints(constraints)
+            .setInitialDelay(10, TimeUnit.MINUTES)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+
+        WorkManager.getInstance(appContext).enqueueUniqueWork(
+            ONETIME_DELETE_ORPHAN_DOWNLOAD_FILES,
             ExistingWorkPolicy.REPLACE,
             oneTimeWorkRequest,
         )

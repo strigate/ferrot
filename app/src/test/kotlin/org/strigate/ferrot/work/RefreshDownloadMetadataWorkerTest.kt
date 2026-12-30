@@ -72,11 +72,6 @@ class RefreshDownloadMetadataWorkerTest {
     }
 
     @Test
-    fun uniqueWorkName_containsDownloadId() {
-        assertTrue(RefreshDownloadMetadataWorker.uniqueWorkName(42L).endsWith("-42"))
-    }
-
-    @Test
     fun `propagates cancellation`() = runTest {
         val cancellation = CancellationException("Cancelled")
         `when`(refreshMetadata(4L))

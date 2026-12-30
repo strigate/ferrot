@@ -82,7 +82,7 @@ class DownloadWorker(
 
         val downloadId = _downloadId
         val tag = "Download[$downloadId][work=$id, attempt=$runAttemptCount]:"
-        Log.d(LOG_TAG, "$tag Start")
+        Log.d(LOG_TAG, "$tag Starting download")
 
         if (runAttemptCount > 20 || downloadId <= 0L) {
             Log.w(LOG_TAG, "$tag Invalid download ID or attempts exhausted")
@@ -404,17 +404,13 @@ class DownloadWorker(
                 if (automaticDuplicateDownloadDeletionEnabled) {
                     backgroundWorkScheduler.enqueueDuplicateDownloadDeletion()
                 }
-                DeleteAllOrphanDownloadFilesWorker.enqueueDebouncedReplace(appContext)
+                backgroundWorkScheduler.enqueueDebouncedOrphanDownloadFilesCleanup()
 
                 val downloadComplete = appContext.getString(R.string.download_complete)
-                Log.d(LOG_TAG, "$tag Complete")
+                Log.d(LOG_TAG, "$tag Finished download")
                 val latestDownload = downloadUseCase.getDownloadByIdUseCase(downloadId)
                 if (latestDownload?.archived == true) {
-                    val message = buildString {
-                        append(tag)
-                        append(" Complete toast and notification skipped for archived download")
-                    }
-                    Log.d(LOG_TAG, message)
+                    Log.d(LOG_TAG, "$tag Skipping completion alerts for archived download")
                 } else {
                     appContext.toast("$downloadComplete: $videoTitle", true)
                     notificationService.notifyDownloaded(
@@ -444,7 +440,7 @@ class DownloadWorker(
                     }
                 }
                 if (throwable is CancellationException) {
-                    Log.d(LOG_TAG, "$tag Cancelled; preserving download state")
+                    Log.d(LOG_TAG, "$tag Cancelled download, preserving state")
                     throw throwable
                 }
                 currentCoroutineContext().ensureActive()
@@ -454,7 +450,7 @@ class DownloadWorker(
                 if (throwable is YoutubeDL.CanceledException) {
                     return@mainScope handleDownloadStoppedResult()
                 }
-                Log.w(LOG_TAG, "$tag Failed", throwable)
+                Log.w(LOG_TAG, "$tag Failed to download media", throwable)
                 return@mainScope handleDownloadFailure()
             } finally {
                 withContext(NonCancellable) {
