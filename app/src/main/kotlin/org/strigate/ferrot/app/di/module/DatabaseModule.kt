@@ -9,8 +9,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import org.strigate.ferrot.app.Constants.Database.DATABASE_NAME
-import org.strigate.ferrot.app.Database
-import org.strigate.ferrot.app.applyMigrations
+import org.strigate.ferrot.data.local.Database
+import org.strigate.ferrot.data.local.applyMigrations
 import org.strigate.ferrot.data.local.dao.AvailableUpdateDao
 import org.strigate.ferrot.data.local.dao.CookieSetDao
 import org.strigate.ferrot.data.local.dao.DownloadAudioDao

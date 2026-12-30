@@ -10,11 +10,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.strigate.ferrot.app.integration.CookieFileStore
 import org.strigate.ferrot.app.provider.CookieSetPathProvider
 import org.strigate.ferrot.cookies.CookieHeaderFileBuilder
 import org.strigate.ferrot.cookies.CookieSetDomainParser
 import org.strigate.ferrot.cookies.WebViewCookieDomainResolver
+import org.strigate.ferrot.data.files.CookieFileStoreImpl
+import org.strigate.ferrot.domain.files.CookieFileStore
 import org.strigate.ferrot.domain.model.CookieSet
 import org.strigate.ferrot.domain.model.CookieSetDomain
 import org.strigate.ferrot.domain.model.CookieSetSource
@@ -29,7 +30,7 @@ class CreateCookieSetFromWebViewUseCaseTest {
     fun invoke_savesWebViewCookiesForCurrentDomain() = runTest {
         val rootDir = Files.createTempDirectory("cookie-webview").toFile()
         val repository = SavingCookieSetRepository()
-        val cookieFileStore = CookieFileStore(
+        val cookieFileStore = CookieFileStoreImpl(
             ioDispatcher = UnconfinedTestDispatcher(),
             cookieSetPathProvider = TempCookieSetPathProvider(rootDir),
         )
@@ -58,7 +59,7 @@ class CreateCookieSetFromWebViewUseCaseTest {
     fun invoke_returnsNull_whenCookieHeaderIsEmpty() = runTest {
         val rootDir = Files.createTempDirectory("cookie-webview").toFile()
         val repository = SavingCookieSetRepository()
-        val cookieFileStore = CookieFileStore(
+        val cookieFileStore = CookieFileStoreImpl(
             ioDispatcher = UnconfinedTestDispatcher(),
             cookieSetPathProvider = TempCookieSetPathProvider(rootDir),
         )
@@ -98,7 +99,7 @@ class CreateCookieSetFromWebViewUseCaseTest {
                 ),
             ),
         )
-        val cookieFileStore = CookieFileStore(
+        val cookieFileStore = CookieFileStoreImpl(
             ioDispatcher = UnconfinedTestDispatcher(),
             cookieSetPathProvider = TempCookieSetPathProvider(rootDir),
         )

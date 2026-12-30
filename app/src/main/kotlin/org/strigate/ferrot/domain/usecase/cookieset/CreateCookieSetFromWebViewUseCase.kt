@@ -2,10 +2,10 @@ package org.strigate.ferrot.domain.usecase.cookieset
 
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import org.strigate.ferrot.app.integration.CookieFileStore
 import org.strigate.ferrot.cookies.CookieHeaderFileBuilder
 import org.strigate.ferrot.cookies.ParsedCookieDomain
 import org.strigate.ferrot.cookies.WebViewCookieDomainResolver
+import org.strigate.ferrot.domain.files.CookieFileStore
 import org.strigate.ferrot.domain.model.CookieSet
 import org.strigate.ferrot.domain.model.CookieSetDomain
 import org.strigate.ferrot.domain.model.CookieSetSource

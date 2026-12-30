@@ -25,8 +25,8 @@ if (googleServicesPropertiesFile.exists()) {
 
 object BuildInfo {
     const val PACKAGE_NAME = "org.strigate.ferrot"
-    const val BASE_VERSION = "2.5.1"
-    const val VERSION_CODE = 44
+    const val BASE_VERSION = "2.6.0"
+    const val VERSION_CODE = 45
     const val VERSION_NAME = "$BASE_VERSION-$VERSION_CODE"
     const val ARTIFACT_BASE_NAME = "ferrot"
 }
@@ -111,6 +111,7 @@ android {
             keepDebugSymbols += listOf("**/*.so")
         }
     }
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 tasks.withType<KotlinJvmCompile>().configureEach {
@@ -221,10 +222,7 @@ tasks.configureEach {
         mustRunAfter("clean")
     }
     if (isReleaseTask) {
-        mustRunAfter(
-            ":app:testDebugUnitTest",
-            ":refinery:testDebugUnitTest",
-        )
+        mustRunAfter(":app:testDebugUnitTest")
     }
 }
 
@@ -237,14 +235,13 @@ tasks.register("buildReleaseArtifacts", ReleaseArtifactsTask::class.java) {
 
     group = "distribution"
     description = buildString {
-        append("Cleans the build, runs debug unit tests in all modules, ")
+        append("Cleans the build, runs debug unit tests, ")
         append("builds release APK and AAB and collects ")
         append("them into one directory.")
     }
     dependsOn(
         "clean",
         ":app:testDebugUnitTest",
-        ":refinery:testDebugUnitTest",
         "assembleRelease",
         "bundleRelease",
     )
@@ -278,8 +275,6 @@ tasks.register("buildReleaseArtifacts", ReleaseArtifactsTask::class.java) {
 }
 
 dependencies {
-    // Modules
-    implementation(project(":refinery"))
     // Android
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.startup.runtime)
@@ -329,6 +324,7 @@ dependencies {
     implementation(libs.firebase.analytics)
     // Test
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.byte.buddy)
     testImplementation(libs.byte.buddy.agent)

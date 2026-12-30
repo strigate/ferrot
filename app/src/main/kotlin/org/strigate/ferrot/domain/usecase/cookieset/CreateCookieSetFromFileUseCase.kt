@@ -8,9 +8,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.strigate.ferrot.app.di.module.IoDispatcher
-import org.strigate.ferrot.app.integration.CookieFileStore
 import org.strigate.ferrot.cookies.CookieSetDomainParser
 import org.strigate.ferrot.cookies.ParsedCookieDomain
+import org.strigate.ferrot.domain.files.CookieFileStore
 import org.strigate.ferrot.domain.model.CookieSet
 import org.strigate.ferrot.domain.model.CookieSetDomain
 import org.strigate.ferrot.domain.model.CookieSetSource

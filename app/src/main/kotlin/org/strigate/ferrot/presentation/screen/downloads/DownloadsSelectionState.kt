@@ -10,11 +10,26 @@ internal class DownloadsSelectionState(
     dismissingIds: Set<Long> = emptySet(),
     archivingIds: Set<Long> = emptySet(),
 ) {
-    var selectedIds by mutableStateOf(selectedIds)
+    private var currentIds by mutableStateOf(selectedIds)
+    var pendingSaveId by mutableStateOf<String?>(null)
+
+    var selectedIds: Set<Long>
+        get() = currentIds
+        set(value) {
+            if (value != currentIds) pendingSaveId = null
+            currentIds = value
+        }
+
     var dismissingIds by mutableStateOf(dismissingIds)
         private set
     var archivingIds by mutableStateOf(archivingIds)
         private set
+
+    fun finishSave(successfulWorkId: String?) {
+        if (successfulWorkId != null && successfulWorkId == pendingSaveId) {
+            selectedIds = emptySet()
+        }
+    }
 
     fun prune(availableIds: Set<Long>?) {
         selectedIds = pruneSelectedItemIds(selectedIds, availableIds)
@@ -47,15 +62,24 @@ internal class DownloadsSelectionState(
     }
 
     companion object {
-        val Saver = listSaver<DownloadsSelectionState, LongArray>(
+        val Saver = listSaver<DownloadsSelectionState, Any>(
             save = {
                 listOf(
                     it.selectedIds.toLongArray(),
                     it.dismissingIds.toLongArray(),
-                    it.archivingIds.toLongArray()
+                    it.archivingIds.toLongArray(),
+                    it.pendingSaveId.orEmpty(),
                 )
             },
-            restore = { DownloadsSelectionState(it[0].toSet(), it[1].toSet(), it[2].toSet()) },
+            restore = { saved ->
+                DownloadsSelectionState(
+                    selectedIds = (saved[0] as LongArray).toSet(),
+                    dismissingIds = (saved[1] as LongArray).toSet(),
+                    archivingIds = (saved[2] as LongArray).toSet(),
+                ).apply {
+                    pendingSaveId = (saved.getOrNull(3) as? String)?.takeIf { it.isNotEmpty() }
+                }
+            },
         )
     }
 }

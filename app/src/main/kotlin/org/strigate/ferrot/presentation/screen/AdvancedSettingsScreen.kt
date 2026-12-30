@@ -24,15 +24,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.strigate.ferrot.R
 import org.strigate.ferrot.presentation.component.BackTopAppBar
+import org.strigate.ferrot.presentation.component.settings.SettingsSection
+import org.strigate.ferrot.presentation.component.settings.SettingsSectionDivider
+import org.strigate.ferrot.presentation.component.settings.SwitchSetting
 import org.strigate.ferrot.presentation.component.state.ErrorState
 import org.strigate.ferrot.presentation.component.state.LoadingState
 import org.strigate.ferrot.presentation.model.AdvancedSettingsUiData
 import org.strigate.ferrot.presentation.state.AdvancedSettingsUiState
+import org.strigate.ferrot.presentation.theme.LocalDimens
 import org.strigate.ferrot.presentation.viewmodel.AdvancedSettingsViewModel
-import org.strigate.refinery.component.settings.SettingsSection
-import org.strigate.refinery.component.settings.SettingsSectionDivider
-import org.strigate.refinery.component.settings.SwitchSetting
-import org.strigate.refinery.theme.LocalRefineryDimens
 
 @Composable
 fun AdvancedSettingsScreen(
@@ -107,11 +107,11 @@ private fun AdvancedSettingsContent(
     onSetRemoveMediaMetadataEnabled: (Boolean) -> Unit,
     onSetIncludeAttributionEnabled: (Boolean) -> Unit,
 ) {
-    val refineryDimens = LocalRefineryDimens.current
+    val dimens = LocalDimens.current
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = refineryDimens.spacingMediumAlt)
+            .padding(horizontal = dimens.spacingMediumAlt)
             .verticalScroll(rememberScrollState()),
     ) {
         SettingsSection(
@@ -121,7 +121,7 @@ private fun AdvancedSettingsContent(
             SwitchSetting(
                 text = stringResource(id = R.string.settings_title_remove_media_metadata),
                 extraBottomPadding = if (data.removeMediaMetadataEnabled) {
-                    refineryDimens.spacingXSmall
+                    dimens.spacingXSmall
                 } else {
                     0.dp
                 },
@@ -133,13 +133,13 @@ private fun AdvancedSettingsContent(
                 SettingsSectionDivider()
                 SwitchSetting(
                     text = stringResource(id = R.string.settings_title_include_attribution),
-                    extraBottomPadding = refineryDimens.spacingXSmall,
+                    extraBottomPadding = dimens.spacingXSmall,
                     description = stringResource(id = R.string.settings_description_include_attribution),
                     checked = data.includeAttributionEnabled,
                     onCheckedChange = onSetIncludeAttributionEnabled,
                 )
             }
         }
-        Spacer(modifier = Modifier.height(refineryDimens.spacingMedium))
+        Spacer(modifier = Modifier.height(dimens.spacingMedium))
     }
 }

@@ -10,11 +10,11 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import org.strigate.ferrot.presentation.screen.AboutScreen
 import org.strigate.ferrot.presentation.screen.AdvancedSettingsScreen
 import org.strigate.ferrot.presentation.screen.CookiesScreen
 import org.strigate.ferrot.presentation.screen.SettingsScreen
 import org.strigate.ferrot.presentation.screen.UpdatesScreen
+import org.strigate.ferrot.presentation.screen.about.AboutScreen
 import org.strigate.ferrot.presentation.screen.download.DownloadScreen
 import org.strigate.ferrot.presentation.screen.downloads.DownloadsScreen
 import org.strigate.ferrot.presentation.screen.getcookies.GetCookiesScreen
@@ -22,6 +22,8 @@ import org.strigate.ferrot.presentation.screen.getcookies.GetCookiesScreen
 @Composable
 fun MainNavHost(
     navController: NavHostController,
+    sharedDownloadId: Long?,
+    onSharedDownloadShown: (Long) -> Unit,
 ) {
     NavHost(
         navController = navController,
@@ -50,6 +52,8 @@ fun MainNavHost(
         ) {
             DownloadsScreen(
                 navController = navController,
+                sharedDownloadId = sharedDownloadId,
+                onSharedDownloadShown = onSharedDownloadShown,
             )
         }
         composable(

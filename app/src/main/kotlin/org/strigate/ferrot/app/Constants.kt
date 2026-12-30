@@ -101,6 +101,8 @@ object Constants {
             const val ONETIME_UPDATE_DEPENDENCIES =
                 "$ONETIME.UPDATE_DEPENDENCIES"
 
+            const val ONETIME_SAVE_DOWNLOADS =
+                "$ONETIME.SAVE_DOWNLOADS"
             const val ONETIME_DELETE_DOWNLOADS =
                 "$ONETIME.DELETE_DOWNLOADS"
             const val ONETIME_DELETE_PENDING_DOWNLOADS_DELAYED =

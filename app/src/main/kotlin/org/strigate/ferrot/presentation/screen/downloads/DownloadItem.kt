@@ -53,7 +53,6 @@ import org.strigate.ferrot.presentation.local.LocalIoDispatcher
 import org.strigate.ferrot.presentation.model.DownloadItemUiData
 import org.strigate.ferrot.presentation.model.DownloadStatusUiData
 import org.strigate.ferrot.presentation.theme.LocalDimens
-import org.strigate.refinery.theme.LocalRefineryDimens
 import java.io.File
 
 @Composable
@@ -196,10 +195,9 @@ private fun DownloadPrimaryActionButton(
     onSelect: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val refineryDimens = LocalRefineryDimens.current
     val dimens = LocalDimens.current
-    val selectOnThumbnailTap = status == DownloadStatusUiData.COMPLETED && onSelect != null
 
+    val selectOnThumbnailTap = status == DownloadStatusUiData.COMPLETED && onSelect != null
     val actionConfig = when (status) {
         DownloadStatusUiData.QUEUED,
         DownloadStatusUiData.WAITING_FOR_NETWORK,
@@ -267,7 +265,7 @@ private fun DownloadPrimaryActionButton(
                 },
             ),
         shape = MaterialTheme.shapes.medium,
-        tonalElevation = refineryDimens.tonalElevationHigh,
+        tonalElevation = dimens.tonalElevationHigh,
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),

@@ -8,6 +8,15 @@ class UpdateDownloadStatusUseCase @Inject constructor(
     private val downloadRepository: DownloadRepository,
 ) {
     suspend operator fun invoke(downloadId: Long, status: DownloadStatus): Boolean {
-        return downloadRepository.updateStatusById(downloadId, status) >= 1
+        val completedAtMillis = if (status == DownloadStatus.COMPLETED) {
+            System.currentTimeMillis()
+        } else {
+            null
+        }
+        return downloadRepository.updateStatusById(
+            id = downloadId,
+            status = status,
+            completedAtMillis = completedAtMillis,
+        ) >= 1
     }
 }

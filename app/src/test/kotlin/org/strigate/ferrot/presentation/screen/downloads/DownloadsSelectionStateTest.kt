@@ -5,6 +5,30 @@ import org.junit.Test
 
 class DownloadsSelectionStateTest {
     @Test
+    fun finishSave_clearsSelectionOnlyForMatchingSuccess() {
+        val state = DownloadsSelectionState(selectedIds = setOf(1L, 2L))
+        state.pendingSaveId = "current"
+
+        state.finishSave(null)
+        state.finishSave("previous")
+        assertEquals(setOf(1L, 2L), state.selectedIds)
+
+        state.finishSave("current")
+        assertEquals(emptySet<Long>(), state.selectedIds)
+    }
+
+    @Test
+    fun finishSave_preservesNewSelection() {
+        val state = DownloadsSelectionState(selectedIds = setOf(1L))
+        state.pendingSaveId = "current"
+        state.selectedIds = setOf(2L)
+
+        state.finishSave("current")
+
+        assertEquals(setOf(2L), state.selectedIds)
+    }
+
+    @Test
     fun delete_defersVisibleItemsAndImmediatelyDeletesOffscreenItems() {
         val state = DownloadsSelectionState(selectedIds = setOf(1L, 2L, 3L))
         var deletedIds = emptySet<Long>()

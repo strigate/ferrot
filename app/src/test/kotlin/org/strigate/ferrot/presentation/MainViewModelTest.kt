@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -187,22 +186,31 @@ class MainViewModelTest {
         }.`when`(downloadRepository)
             .save(anyObject())
 
-        viewModel.startDownload("https://example.com/video")
+        viewModel.startDownload(url = "https://example.com/video", uid = "share-12")
         advanceUntilIdle()
 
         val savedDownload = savedDownloads.single()
         assertEquals("https://example.com/video", savedDownload.url)
         assertEquals(DownloadStatus.QUEUED, savedDownload.status)
         assertFalse(savedDownload.seen)
-        assertNotNull(savedDownload.uid)
-        assertFalse(savedDownload.uid.isBlank())
+        assertEquals("share-12", savedDownload.uid)
+        assertEquals(
+            NavigationEvent.Route(Screen.Downloads.route, Screen.Downloads.route),
+            viewModel.navigateRoute.value,
+        )
 
         verify(startDownloadCombinedUseCase)
             .invoke(12L)
+        assertEquals(12L, viewModel.sharedDownloadId.value)
+
+        viewModel.consumeSharedDownload(11L)
+        assertEquals(12L, viewModel.sharedDownloadId.value)
+        viewModel.consumeSharedDownload(12L)
+        assertNull(viewModel.sharedDownloadId.value)
     }
 
     @Test
-    fun startDownload_doesNotStartIt_whenSaveFails() = runTest(testDispatcher) {
+    fun startDownload_ignoresDuplicateShare() = runTest(testDispatcher) {
         val viewModel = createViewModel()
         val savedDownloads = mutableListOf<Download>()
         doAnswer { invocation ->
@@ -211,11 +219,13 @@ class MainViewModelTest {
         }.`when`(downloadRepository)
             .save(anyObject())
 
-        viewModel.startDownload("https://example.com/video")
+        viewModel.startDownload(url = "https://example.com/video", uid = "share-12")
         advanceUntilIdle()
 
         assertEquals("https://example.com/video", savedDownloads.single().url)
         verifyNoInteractions(startDownloadCombinedUseCase)
+        assertNull(viewModel.navigateRoute.value)
+        assertNull(viewModel.sharedDownloadId.value)
     }
 
     @Test
@@ -228,15 +238,15 @@ class MainViewModelTest {
         assertNull(viewModel.navigateRoute.value)
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun <T> anyObject(): T = Mockito.any<T>() ?: null as T
-
     @After
     fun tearDown() {
         logMock?.close()
         logMock = null
         autoCloseable.close()
     }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> anyObject(): T = Mockito.any<T>() ?: null as T
 
     private fun createViewModel(): MainViewModel {
         val saveDownloadUseCase = SaveDownloadUseCase(downloadRepository)

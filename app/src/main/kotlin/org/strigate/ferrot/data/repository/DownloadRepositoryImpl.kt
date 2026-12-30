@@ -7,6 +7,7 @@ import org.strigate.ferrot.data.mapper.toDomain
 import org.strigate.ferrot.data.mapper.toEntity
 import org.strigate.ferrot.domain.model.Download
 import org.strigate.ferrot.domain.model.DownloadStatus
+import org.strigate.ferrot.domain.model.SaveDownloadsMediaType
 import org.strigate.ferrot.domain.repository.DownloadRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,6 +26,20 @@ class DownloadRepositoryImpl @Inject constructor(
             .map { it.toDomain() }
     }
 
+    override suspend fun getCompletedMediaFilePaths(
+        ids: Collection<Long>,
+        mediaType: SaveDownloadsMediaType,
+    ): List<String> {
+        return ids.chunked(MEDIA_FILE_PATH_IDS_BATCH_SIZE).flatMap { batch ->
+            downloadDao.getMediaFilePaths(
+                ids = batch,
+                status = DownloadStatus.COMPLETED.toEntity(),
+                includeVideo = mediaType != SaveDownloadsMediaType.AUDIO,
+                includeAudio = mediaType != SaveDownloadsMediaType.VIDEO,
+            )
+        }
+    }
+
     override suspend fun getById(id: Long): Download? {
         return downloadDao.getById(id)?.toDomain()
     }
@@ -35,8 +50,12 @@ class DownloadRepositoryImpl @Inject constructor(
             .map { it?.toDomain() }
     }
 
-    override suspend fun updateStatusById(id: Long, status: DownloadStatus): Int {
-        return downloadDao.updateStatusById(id, status.toEntity())
+    override suspend fun updateStatusById(
+        id: Long,
+        status: DownloadStatus,
+        completedAtMillis: Long?,
+    ): Int {
+        return downloadDao.updateStatusById(id, status.toEntity(), completedAtMillis)
     }
 
     override suspend fun updateErrorMessageById(id: Long, errorMessage: String?): Int {
@@ -62,11 +81,11 @@ class DownloadRepositoryImpl @Inject constructor(
         return downloadDao.updateStartedAtById(id, startedAtMillis)
     }
 
-    override suspend fun updateCompletedAtById(id: Long, completedAtMillis: Long?): Int {
-        return downloadDao.updateCompletedAtById(id, completedAtMillis)
-    }
-
     override suspend fun deleteById(id: Long): Int {
         return downloadDao.deleteById(id)
+    }
+
+    companion object {
+        private const val MEDIA_FILE_PATH_IDS_BATCH_SIZE = 490
     }
 }

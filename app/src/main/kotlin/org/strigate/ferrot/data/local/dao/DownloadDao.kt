@@ -10,11 +10,37 @@ import org.strigate.ferrot.data.local.entity.DownloadStatus
 
 @Dao
 interface DownloadDao {
-    @Insert(onConflict = OnConflictStrategy.NONE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(downloadEntity: DownloadEntity): Long
 
     @Query("SELECT * FROM download ORDER BY enqueuedAtMillis DESC")
     suspend fun getAll(): List<DownloadEntity>
+
+    @Query(
+        """
+        SELECT video.filePath FROM download_video AS video
+        JOIN download ON download.id = video.downloadId
+        WHERE :includeVideo
+            AND download.id IN (:ids)
+            AND download.status = :status
+            AND NOT download.pendingDelete
+
+        UNION ALL
+
+        SELECT audio.filePath FROM download_audio AS audio
+        JOIN download ON download.id = audio.downloadId
+        WHERE :includeAudio
+            AND download.id IN (:ids)
+            AND download.status = :status
+            AND NOT download.pendingDelete
+        """,
+    )
+    suspend fun getMediaFilePaths(
+        ids: Collection<Long>,
+        status: DownloadStatus,
+        includeVideo: Boolean,
+        includeAudio: Boolean,
+    ): List<String>
 
     @Query("SELECT * FROM download WHERE id = :id")
     suspend fun getById(id: Long): DownloadEntity?
@@ -22,8 +48,8 @@ interface DownloadDao {
     @Query("SELECT * FROM download WHERE id = :id")
     fun getByIdAsFlow(id: Long): Flow<DownloadEntity?>
 
-    @Query("UPDATE download SET status = :status WHERE id = :id")
-    suspend fun updateStatusById(id: Long, status: DownloadStatus): Int
+    @Query("UPDATE download SET status = :status, completedAtMillis = :completedAtMillis WHERE id = :id")
+    suspend fun updateStatusById(id: Long, status: DownloadStatus, completedAtMillis: Long?): Int
 
     @Query("UPDATE download SET seen = :seen WHERE id IN (:ids)")
     suspend fun updateSeenByIds(ids: Collection<Long>, seen: Boolean): Int
@@ -39,9 +65,6 @@ interface DownloadDao {
 
     @Query("UPDATE download SET startedAtMillis = :startedAtMillis WHERE id = :id")
     suspend fun updateStartedAtById(id: Long, startedAtMillis: Long?): Int
-
-    @Query("UPDATE download SET completedAtMillis = :completedAtMillis WHERE id = :id")
-    suspend fun updateCompletedAtById(id: Long, completedAtMillis: Long?): Int
 
     @Query("DELETE FROM download WHERE id = :id")
     suspend fun deleteById(id: Long): Int

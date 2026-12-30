@@ -10,11 +10,18 @@ import org.strigate.ferrot.app.provider.DownloadPathProvider
 import org.strigate.ferrot.app.provider.DownloadPathProviderImpl
 import org.strigate.ferrot.app.provider.UpdatePathProvider
 import org.strigate.ferrot.app.provider.UpdatePathProviderImpl
+import org.strigate.ferrot.data.files.CookieFileStoreImpl
+import org.strigate.ferrot.domain.files.CookieFileStore
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class FilesModule {
+    @Binds
+    abstract fun bindCookieFileStore(
+        implementation: CookieFileStoreImpl,
+    ): CookieFileStore
+
     @Binds
     @Singleton
     abstract fun bindUpdatePathProvider(
