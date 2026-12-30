@@ -86,6 +86,8 @@ object Constants {
     }
 
     object Work {
+        const val PENDING_DELETE_DELAY_MILLIS = 5_000L
+
         object Name {
             private const val NAME = "$APP_ID.work"
             private const val KEY = "$APP_ID.key"
@@ -126,12 +128,16 @@ object Constants {
                 "$PERIODIC.DELETE_ORPHAN_DOWNLOAD_FILES"
 
             const val KEY_ID = "$KEY.ID"
+            const val KEY_DOWNLOAD_IDS = "key_download_ids"
+            const val KEY_MEDIA_TYPE = "key_media_type"
+            const val KEY_DELAY_MILLIS = "key_delay_millis"
             const val KEY_WIFI_ONLY_DOWNLOADS_ENABLED = "$KEY.wifi_only"
         }
 
         object Tag {
             private const val TAG = "$APP_ID.tag"
             const val DOWNLOAD_AVAILABLE_UPDATE = "$TAG.DOWNLOAD_AVAILABLE_UPDATE"
+            const val SAVE_DOWNLOAD_PREFIX = "save_download_"
         }
     }
 

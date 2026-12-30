@@ -42,7 +42,6 @@ class DownloadAvailableUpdateWorker(
 ) : ForegroundCoroutineWorker(appContext, workerParameters) {
     override suspend fun doWork(): Result = withContext(ioDispatcher) {
         try {
-            val tag = "DownloadAvailableUpdate:"
             val savedAvailableUpdate = runCatching {
                 availableUpdateUseCase.getAvailableUpdateAsFlowUseCase().first()
             }.onFailure { if (it is CancellationException) throw it }.getOrNull()
@@ -52,10 +51,10 @@ class DownloadAvailableUpdateWorker(
             val latestTag = latestRelease.optString("tag_name")
             val isDraft = latestRelease.optBoolean("draft", false)
             val isPre = latestRelease.optBoolean("prerelease", false)
-            Log.d(LOG_TAG, "$tag Latest release: tag=$latestTag draft=$isDraft prerelease=$isPre")
+            Log.d(LOG_TAG, "$TAG Latest release: tag=$latestTag draft=$isDraft prerelease=$isPre")
 
             if (latestTag.isBlank() || isDraft || isPre) {
-                Log.d(LOG_TAG, "$tag No valid release to process")
+                Log.d(LOG_TAG, "$TAG No valid release to process")
                 clearAvailableUpdate()
                 return@withContext markCheckSuccess()
             }
@@ -63,7 +62,7 @@ class DownloadAvailableUpdateWorker(
             val savedTag = savedAvailableUpdate?.tag
             if (savedTag != null && isNewerVersion(savedTag, latestTag)) {
                 val message = buildString {
-                    append("$tag Saved update is newer than latest release: ")
+                    append("$TAG Saved update is newer than latest release: ")
                     append("saved=$savedTag latest=$latestTag")
                 }
                 Log.d(LOG_TAG, message)
@@ -73,13 +72,13 @@ class DownloadAvailableUpdateWorker(
                 if (isAppInForeground()) {
                     appContext.toast(R.string.toast_no_app_updates_available, true)
                 }
-                Log.d(LOG_TAG, "$tag Already up to date: latest=$latestTag current=$currentTag")
+                Log.d(LOG_TAG, "$TAG Already up to date: latest=$latestTag current=$currentTag")
                 clearAvailableUpdate()
                 return@withContext markCheckSuccess()
             }
             if (savedTag != null && isNewerVersion(latestTag, savedTag)) {
                 val message = buildString {
-                    append("$tag Found newer update: ")
+                    append("$TAG Found newer update: ")
                     append("latest=$latestTag replaces saved=$savedTag")
                 }
                 Log.d(LOG_TAG, message)
@@ -87,13 +86,13 @@ class DownloadAvailableUpdateWorker(
             }
 
             val apkAsset = pickApkAsset(latestRelease.optJSONArray("assets")) ?: run {
-                Log.w(LOG_TAG, "$tag No APK asset found for tag=$latestTag")
+                Log.w(LOG_TAG, "$TAG No APK asset found for tag=$latestTag")
                 clearAvailableUpdate()
                 return@withContext markCheckSuccess()
             }
             val downloadUrl = apkAsset.optString("browser_download_url")
             if (downloadUrl.isBlank()) {
-                Log.w(LOG_TAG, "$tag APK asset missing browser_download_url")
+                Log.w(LOG_TAG, "$TAG APK asset missing browser_download_url")
                 clearAvailableUpdate()
                 return@withContext markCheckSuccess()
             }
@@ -107,7 +106,7 @@ class DownloadAvailableUpdateWorker(
                     expectedDigest.startsWith("sha256:", true) -> {
                         if (validateSha256(apkFile, expectedDigest)) {
                             val message = buildString {
-                                append("$tag Update already downloaded and verified: ")
+                                append("$TAG Update already downloaded and verified: ")
                                 append("file=${apkFile.name}")
                             }
                             Log.d(LOG_TAG, message)
@@ -115,7 +114,7 @@ class DownloadAvailableUpdateWorker(
                             notifyAvailableUpdate(latestTag, apkFile.absolutePath)
                             return@withContext markCheckSuccess()
                         }
-                        Log.w(LOG_TAG, "$tag Existing file sha256 mismatch, re-downloading")
+                        Log.w(LOG_TAG, "$TAG Existing file SHA-256 mismatch, re-downloading")
                         apkFile.delete()
                         clearAvailableUpdate()
                     }
@@ -123,15 +122,14 @@ class DownloadAvailableUpdateWorker(
                     apkFile.length() > 0L -> {
                         if (expectedSizeBytes != null && apkFile.length() != expectedSizeBytes) {
                             val message = buildString {
-                                append("Existing file size mismatch. ")
-                                append("expected=$expectedSizeBytes actual=${apkFile.length()}. ")
-                                append("Re-downloading")
+                                append("$TAG Existing file size mismatch, downloading again: ")
+                                append("expected=$expectedSizeBytes actual=${apkFile.length()}")
                             }
-                            Log.w(LOG_TAG, "$tag $message")
+                            Log.w(LOG_TAG, message)
                             apkFile.delete()
                             clearAvailableUpdate()
                         } else {
-                            Log.d(LOG_TAG, "$tag Update file already present: file=${apkFile.name}")
+                            Log.d(LOG_TAG, "$TAG Update file already present: file=${apkFile.name}")
                             saveAvailableUpdate(latestTag, apkFile.absolutePath)
                             notifyAvailableUpdate(latestTag, apkFile.absolutePath)
                             return@withContext markCheckSuccess()
@@ -139,7 +137,7 @@ class DownloadAvailableUpdateWorker(
                     }
 
                     else -> {
-                        Log.w(LOG_TAG, "$tag Existing file is empty, re-downloading")
+                        Log.w(LOG_TAG, "$TAG Existing file is empty, re-downloading")
                         apkFile.delete()
                         clearAvailableUpdate()
                     }
@@ -150,7 +148,7 @@ class DownloadAvailableUpdateWorker(
             if (partFile.exists()) {
                 partFile.delete()
             }
-            Log.d(LOG_TAG, "$tag Downloading update to path=${partFile.absolutePath}")
+            Log.d(LOG_TAG, "$TAG Starting update download: path=${partFile.absolutePath}")
 
             enableForeground(
                 notificationText = appContext.getString(R.string.notification_text_downloading_app_update),
@@ -174,26 +172,26 @@ class DownloadAvailableUpdateWorker(
                 }
                 if (apkFile.exists()) apkFile.delete()
                 if (!partFile.renameTo(apkFile)) {
-                    Log.w(LOG_TAG, "$tag Failed to rename part file to final output")
+                    Log.w(LOG_TAG, "$TAG Failed to rename part file to final output")
                     partFile.delete()
                     clearAvailableUpdate()
                     return@withContext markCheckRetry()
                 }
 
-                Log.d(LOG_TAG, "$tag Update download completed: file=${apkFile.name}")
+                Log.d(LOG_TAG, "$TAG Finished update download: file=${apkFile.name}")
                 saveAvailableUpdate(latestTag, apkFile.absolutePath)
                 notifyAvailableUpdate(latestTag, apkFile.absolutePath)
                 return@withContext markCheckSuccess()
             } catch (throwable: Throwable) {
                 if (throwable is CancellationException) throw throwable
-                Log.wtf(LOG_TAG, "$tag Download failed", throwable)
+                Log.w(LOG_TAG, "$TAG Failed to download update", throwable)
                 partFile.delete()
                 clearAvailableUpdate()
                 return@withContext markCheckRetry()
             }
         } catch (throwable: Throwable) {
             if (throwable is CancellationException) throw throwable
-            Log.wtf(LOG_TAG, "DownloadAvailableUpdate: Update check failed", throwable)
+            Log.w(LOG_TAG, "$TAG Failed to check for updates", throwable)
             clearAvailableUpdate()
             return@withContext markCheckRetry()
         }
@@ -236,7 +234,7 @@ class DownloadAvailableUpdateWorker(
                 }.onFailure { if (it is CancellationException) throw it }.getOrNull()
 
                 val message = "Fetch latest failed with response code"
-                Log.w(LOG_TAG, "DownloadAvailableUpdate: $message: $responseCode: $errorMessage")
+                Log.w(LOG_TAG, "$TAG $message: $responseCode details=${errorMessage.orEmpty()}")
                 throw IOException("$message: $responseCode")
             }
             httpUrlConnection.inputStream.bufferedReader().use { bufferedReader ->
@@ -269,7 +267,7 @@ class DownloadAvailableUpdateWorker(
                 }.onFailure { if (it is CancellationException) throw it }.getOrNull()
 
                 val message = "Download failed with response code"
-                Log.w(LOG_TAG, "DownloadAvailableUpdate: $message: $responseCode: $errorMessage")
+                Log.w(LOG_TAG, "$TAG $message: $responseCode details=${errorMessage.orEmpty()}")
                 throw IOException("$message: $responseCode")
             }
             val totalBytes = expectedBytesFromRelease ?: httpUrlConnection
@@ -329,10 +327,10 @@ class DownloadAvailableUpdateWorker(
             }
             if (totalBytes != null && downloadedBytes != totalBytes) {
                 val message = buildString {
-                    append("Downloaded bytes mismatch. ")
+                    append("$TAG Downloaded bytes mismatch: ")
                     append("expected=$totalBytes actual=$downloadedBytes")
                 }
-                Log.w(LOG_TAG, "DownloadAvailableUpdate: $message")
+                Log.w(LOG_TAG, message)
                 throw IOException("Downloaded bytes mismatch")
             }
             publishProgress(force = true)
@@ -398,7 +396,7 @@ class DownloadAvailableUpdateWorker(
         val ok = expected.equals(actual, ignoreCase = true)
         if (!ok) {
             val message = buildString {
-                append("DownloadAvailableUpdate: sha256 mismatch: ")
+                append("$TAG SHA-256 mismatch: ")
                 append("expected=$expected actual=$actual")
             }
             Log.w(LOG_TAG, message)
@@ -411,8 +409,7 @@ class DownloadAvailableUpdateWorker(
             availableUpdateUseCase.saveAvailableUpdateUseCase(tag, path)
         } catch (throwable: Throwable) {
             if (throwable is CancellationException) throw throwable
-            val message = "DownloadAvailableUpdate: Failed to persist available update row"
-            Log.w(LOG_TAG, message, throwable)
+            Log.w(LOG_TAG, "$TAG Failed to persist available update row", throwable)
         }
     }
 
@@ -421,8 +418,7 @@ class DownloadAvailableUpdateWorker(
             availableUpdateUseCase.clearAvailableUpdateFilesAndDataUseCase()
         } catch (throwable: Throwable) {
             if (throwable is CancellationException) throw throwable
-            val message = "DownloadAvailableUpdate: Failed to clear available update data"
-            Log.w(LOG_TAG, message, throwable)
+            Log.w(LOG_TAG, "$TAG Failed to clear available update data", throwable)
         }
     }
 
@@ -439,8 +435,12 @@ class DownloadAvailableUpdateWorker(
             stateUseCase.saveLastAvailableUpdateCheckMillisUseCase(System.currentTimeMillis())
         }.onFailure {
             if (it is CancellationException) throw it
-            Log.w(LOG_TAG, "DownloadAvailableUpdate: Failed to save last check timestamp", it)
+            Log.w(LOG_TAG, "$TAG Failed to save last check timestamp", it)
         }
         return result
+    }
+
+    companion object {
+        private const val TAG = "DownloadAvailableUpdate:"
     }
 }

@@ -24,28 +24,26 @@ class RequeueResumableDownloadsWorker(
 ) : CoroutineWorker(appContext, workerParameters) {
     override suspend fun doWork(): Result = withContext(ioDispatcher) {
         val resumableDownloads = getResumableDownloadsCombinedUseCase()
-        val tag = "RequeueResumableDownloads:"
         if (resumableDownloads.isEmpty()) {
-            Log.d(LOG_TAG, "$tag No resumable downloads to requeue")
+            Log.d(LOG_TAG, "$TAG No resumable downloads to requeue")
             return@withContext Result.success()
         }
 
-        Log.d(LOG_TAG, "$tag Found ${resumableDownloads.size} resumable download(s)")
+        Log.d(LOG_TAG, "$TAG Starting requeue: downloads=${resumableDownloads.size}")
         var restartedCount = 0
         var skippedTrackedCount = 0
         resumableDownloads.forEach { download ->
             if (hasTrackedDownloadWork(download.id)) {
-                Log.d(LOG_TAG, "$tag Skipping downloadId=${download.id}; work already tracked")
+                Log.d(LOG_TAG, "$TAG Skipping tracked work: downloadId=${download.id}")
                 skippedTrackedCount++
                 return@forEach
             }
             startDownloadCombinedUseCase(download.id)
             restartedCount++
-            Log.d(LOG_TAG, "$tag Requeued downloadId=${download.id}")
+            Log.d(LOG_TAG, "$TAG Requeued downloadId=${download.id}")
         }
         val message = buildString {
-            append(tag)
-            append(" Finished requeue: ")
+            append("$TAG Finished requeue: ")
             append("restarted=$restartedCount ")
             append("skippedTracked=$skippedTrackedCount")
         }
@@ -64,6 +62,8 @@ class RequeueResumableDownloadsWorker(
     }
 
     companion object {
+        private const val TAG = "RequeueResumableDownloads:"
+
         fun enqueueOneTime(context: Context) {
             val oneTimeWorkRequestBuilder =
                 OneTimeWorkRequestBuilder<RequeueResumableDownloadsWorker>()
