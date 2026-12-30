@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.6.0 - 2026-12-30
+### Added
+- Save selected downloads in the background with video, audio or both and progress notifications
+
+### Changed
+- Consolidated Refinery UI components into the app and refined dialogs, settings and selection actions
+- Relocated the local database and extracted cookie file storage behind an interface
+- Updated Core KTX, Activity Compose and test dependencies and expanded migration and workflow coverage
+
+### Fixed
+- Prevented duplicate downloads from repeated share events
+- Stabilized the downloads grid and recovered stalled screens after rapid shares
+- Preserved scroll position and animations when removing downloads
+
 ## 2.5.1 - 2026-12-15
 ### Changed
 - Updated Dagger, Coil, Firebase, KSP and Gradle and removed obsolete dependency declarations
