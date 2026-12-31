@@ -2,31 +2,19 @@ package org.strigate.ferrot.work
 
 import android.content.Context
 import android.util.Log
-import androidx.work.BackoffPolicy
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.strigate.ferrot.app.Constants.LOG_TAG
-import org.strigate.ferrot.app.Constants.Work.Name.ONETIME_DELETE_ORPHAN_DOWNLOAD_FILES
-import org.strigate.ferrot.app.Constants.Work.Name.PERIODIC_DELETE_ORPHAN_DOWNLOADS
 import org.strigate.ferrot.app.provider.DownloadPathProvider
 import org.strigate.ferrot.domain.model.DownloadStatus
 import org.strigate.ferrot.domain.usecase.DownloadAudioUseCase
 import org.strigate.ferrot.domain.usecase.DownloadMetadataUseCase
 import org.strigate.ferrot.domain.usecase.DownloadUseCase
 import org.strigate.ferrot.domain.usecase.DownloadVideoUseCase
-import org.strigate.ferrot.util.calculateDailyInitialDelayMillis
 import java.io.File
 import java.nio.file.Path
-import java.util.concurrent.TimeUnit
 
 class DeleteAllOrphanDownloadFilesWorker(
     appContext: Context,
@@ -39,8 +27,7 @@ class DeleteAllOrphanDownloadFilesWorker(
     private val downloadMetadataUseCase: DownloadMetadataUseCase,
 ) : CoroutineWorker(appContext, workerParameters) {
     override suspend fun doWork(): Result = withContext(ioDispatcher) {
-        val tag = "DeleteAllOrphanDownloadFiles:"
-        Log.d(LOG_TAG, "$tag Starting orphan file cleanup")
+        Log.d(LOG_TAG, "$TAG Starting orphan file cleanup")
 
         val referencedPaths = runCatching {
             val audioPaths = toCanonicalPathSet(
@@ -55,7 +42,7 @@ class DeleteAllOrphanDownloadFilesWorker(
 
             (audioPaths + videoPaths + thumbnailPaths).toSet()
         }.getOrElse {
-            Log.w(LOG_TAG, "$tag Failed to load referenced file paths", it)
+            Log.w(LOG_TAG, "$TAG Failed to load referenced file paths", it)
             return@withContext Result.failure()
         }
 
@@ -67,7 +54,7 @@ class DeleteAllOrphanDownloadFilesWorker(
                 .toSet()
 
         }.getOrElse {
-            Log.w(LOG_TAG, "$tag Failed to load downloads", it)
+            Log.w(LOG_TAG, "$TAG Failed to load downloads", it)
             return@withContext Result.failure()
         }
 
@@ -107,7 +94,7 @@ class DeleteAllOrphanDownloadFilesWorker(
                         } else {
                             failedDeleteCount++
                             val message = buildString {
-                                append("$tag Failed to delete orphan file ")
+                                append("$TAG Failed to delete orphan file ")
                                 append("path=$canonicalPathString")
                             }
                             Log.w(LOG_TAG, message)
@@ -115,7 +102,7 @@ class DeleteAllOrphanDownloadFilesWorker(
                     }.onFailure {
                         failedDeleteCount++
                         val message = buildString {
-                            append("$tag Error deleting orphan file ")
+                            append("$TAG Failed to delete orphan file ")
                             append("path=$canonicalPathString")
                         }
                         Log.w(LOG_TAG, message, it)
@@ -140,7 +127,7 @@ class DeleteAllOrphanDownloadFilesWorker(
             }
 
         val message = buildString {
-            append("$tag Finished orphan file cleanup: ")
+            append("$TAG Finished orphan file cleanup: ")
             append("deleted=$deletedCount failed=$failedDeleteCount")
         }
         Log.d(LOG_TAG, message)
@@ -177,52 +164,6 @@ class DeleteAllOrphanDownloadFilesWorker(
     }
 
     companion object {
-        fun enqueueDebouncedReplace(context: Context) {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
-                .setRequiresCharging(false)
-                .setRequiresBatteryNotLow(false)
-                .setRequiresStorageNotLow(false)
-                .build()
-
-            val oneTimeWorkRequest = OneTimeWorkRequestBuilder<DeleteAllOrphanDownloadFilesWorker>()
-                .setConstraints(constraints)
-                .setInitialDelay(10, TimeUnit.MINUTES)
-                .setBackoffCriteria(
-                    BackoffPolicy.EXPONENTIAL,
-                    30,
-                    TimeUnit.SECONDS,
-                )
-                .build()
-
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                ONETIME_DELETE_ORPHAN_DOWNLOAD_FILES,
-                ExistingWorkPolicy.REPLACE,
-                oneTimeWorkRequest,
-            )
-        }
-
-        fun enqueuePeriodicKeep(
-            context: Context,
-            targetHour: Int = 4,
-            flexHours: Long = 1,
-        ) {
-            val initialDelayMillis = calculateDailyInitialDelayMillis(targetHour)
-            val periodicWorkRequest =
-                PeriodicWorkRequestBuilder<DeleteAllOrphanDownloadFilesWorker>(
-                    repeatInterval = 1,
-                    repeatIntervalTimeUnit = TimeUnit.DAYS,
-                    flexTimeInterval = flexHours,
-                    flexTimeIntervalUnit = TimeUnit.HOURS,
-                )
-                    .setInitialDelay(initialDelayMillis, TimeUnit.MILLISECONDS)
-                    .build()
-
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                PERIODIC_DELETE_ORPHAN_DOWNLOADS,
-                ExistingPeriodicWorkPolicy.KEEP,
-                periodicWorkRequest,
-            )
-        }
+        private const val TAG = "DeleteAllOrphanDownloadFiles:"
     }
 }

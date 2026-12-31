@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.6.1 - 2026-12-31
+### Changed
+- Centralized background work scheduling and standardized worker logging
+- Expanded automated test coverage for background work and download scheduling
+
 ## 2.6.0 - 2026-12-30
 ### Added
 - Save selected downloads in the background with video, audio or both and progress notifications

@@ -432,6 +432,8 @@ class DownloadWorkerTest {
         assertEquals(media.audioFile.absolutePath, media.savedAudio.single().filePath)
         assertTrue(media.audioFile.exists())
 
+        verify(backgroundWorkScheduler)
+            .enqueueDebouncedOrphanDownloadFilesCleanup()
         verify(updateDownloadStatusUseCase)
             .invoke(42L, DownloadStatus.COMPLETED)
         verify(deleteDownloadFilesUseCase)
@@ -683,12 +685,14 @@ class DownloadWorkerTest {
             )) {
                 actions.`when`<NotificationCompat.Action> {
                     buildDownloadNotificationAction(appContext, 42L, actionType)
-                }.thenReturn(notificationAction)
+                }
+                    .thenReturn(notificationAction)
             }
             mockStatic(WorkManagerImpl::class.java).use { workManagerStatic ->
                 workManagerStatic.`when`<WorkManagerImpl> {
                     WorkManagerImpl.getInstance(appContext)
-                }.thenReturn(workManager)
+                }
+                    .thenReturn(workManager)
                 mockStatic(Class.forName("org.strigate.ferrot.extensions.ContextKt")).use {
                     worker.doWork()
                 }

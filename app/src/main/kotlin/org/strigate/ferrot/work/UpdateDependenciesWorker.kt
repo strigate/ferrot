@@ -23,20 +23,19 @@ class UpdateDependenciesWorker(
     private val youtubeDlRuntimeInitializer: YoutubeDlRuntimeInitializer,
 ) : ForegroundCoroutineWorker(appContext, workerParameters) {
     override suspend fun doWork(): Result {
-        val tag = "UpdateDependencies:"
         return try {
             enableForeground(
                 notificationText = appContext.getString(R.string.notification_text_updating_dependencies),
             )
             youtubeDlRuntimeInitializer.initializeIfNeeded()
-            Log.d(LOG_TAG, "$tag Starting YoutubeDL update")
+            Log.d(LOG_TAG, "$TAG Starting YoutubeDL update")
             val updateStatus = withContext(ioDispatcher) {
                 YoutubeDL.getInstance().updateYoutubeDL(
                     updateChannel = YoutubeDL.UpdateChannel.STABLE,
                     appContext = appContext,
                 )
             }
-            Log.d(LOG_TAG, "$tag Finished YoutubeDL update: status=$updateStatus")
+            Log.d(LOG_TAG, "$TAG Finished YoutubeDL update: status=$updateStatus")
 
             if (isAppInForeground()) {
                 when (updateStatus) {
@@ -57,7 +56,7 @@ class UpdateDependenciesWorker(
         } catch (exception: CancellationException) {
             throw exception
         } catch (throwable: Throwable) {
-            Log.wtf(LOG_TAG, "$tag Update failed", throwable)
+            Log.w(LOG_TAG, "$TAG Failed to update YoutubeDL", throwable)
             markCheckFailure()
         }
     }
@@ -75,8 +74,12 @@ class UpdateDependenciesWorker(
             stateUseCase.saveLastDependencyUpdateCheckMillisUseCase(System.currentTimeMillis())
         }.onFailure {
             if (it is CancellationException) throw it
-            Log.w(LOG_TAG, "UpdateDependencies: Failed to save last check timestamp", it)
+            Log.w(LOG_TAG, "$TAG Failed to save last check timestamp", it)
         }
         return result
+    }
+
+    companion object {
+        private const val TAG = "UpdateDependencies:"
     }
 }
