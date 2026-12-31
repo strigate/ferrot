@@ -45,6 +45,7 @@
             <meta-data
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
+                tools:ignore_warning="true"
                 tools:node="remove" />
         </provider>
 
